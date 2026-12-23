@@ -8,3 +8,4 @@ PyJWT>=2.9
 pypdf>=6.0
 sentence-transformers>=5.0
 weaviate-client>=4.10
+langchain-google-genai>=4.0

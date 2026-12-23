@@ -1,10 +1,10 @@
-"""Policy search, open to signed-in users; rebuilding the index is for admins."""
+"""Policy search and answers, open to signed-in users; rebuilding the index is for admins."""
 
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import PermissionDenied
 from app.core.permissions import CurrentUser
-from app.rag import ingestion, retriever
+from app.rag import answerer, ingestion, retriever
 from app.services import audit_service
 
 NOT_FOUND_MESSAGE = ("No university policy could be found that answers this. "
@@ -13,6 +13,10 @@ NOT_FOUND_MESSAGE = ("No university policy could be found that answers this. "
 
 def search(question: str) -> list[retriever.Passage]:
     return retriever.retrieve(question)
+
+
+def query(question: str) -> answerer.Answer | None:
+    return answerer.answer(question, retriever.retrieve(question))
 
 
 def ingest(db: Session, user: CurrentUser) -> dict[str, int]:

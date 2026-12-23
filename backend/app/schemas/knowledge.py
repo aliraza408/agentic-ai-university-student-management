@@ -22,6 +22,12 @@ class SearchOut(BaseModel):
     passages: list[PassageOut]
 
 
+class AnswerOut(BaseModel):
+    answered: bool
+    answer: str
+    sources: list[PassageOut]
+
+
 class IngestOut(BaseModel):
     documents: int
     passages: int

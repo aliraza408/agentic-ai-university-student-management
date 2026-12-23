@@ -5,8 +5,9 @@ import pytest
 from app.core.config import get_settings
 
 
-def test_search_requires_sign_in(api):
-    assert api.client.post("/knowledge/search", json={"question": "attendance"}).status_code == 401
+@pytest.mark.parametrize("path", ["/knowledge/search", "/knowledge/query"])
+def test_knowledge_requires_sign_in(api, path):
+    assert api.client.post(path, json={"question": "attendance"}).status_code == 401
 
 
 @pytest.mark.parametrize("account", ["student01", "teacher1", "hod.cs", "finance"])

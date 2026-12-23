@@ -6,7 +6,7 @@ import pytest
 
 from app.core.config import get_settings
 from app.db import models as m
-from app.rag import vector_store
+from app.rag import answerer, vector_store
 from app.rag.ingestion import ingest
 from app.rag.retriever import retrieve
 
@@ -88,3 +88,25 @@ def test_admin_can_ingest_and_it_is_audited(api):
     response = api.client.post("/knowledge/ingest", headers=api.login("admin"))
     assert response.status_code == 200 and response.json()["documents"] == 15
     assert api.find(m.AuditLog, action="ingest").new_values == response.json()
+
+
+class CitesFirstPassage:
+    def with_structured_output(self, schema):
+        return self
+
+    def invoke(self, messages):
+        return answerer.Draft(answered=True, answer="See the policy.", sources=[1])
+
+
+def test_query_answers_with_its_source(api, monkeypatch):
+    monkeypatch.setattr(answerer, "get_llm", CitesFirstPassage)
+    body = api.client.post("/knowledge/query", headers=api.login("student01"),
+                           json={"question": "Can I pay my fee in installments?"}).json()
+    assert body["answered"] and body["answer"] == "See the policy."
+    assert [source["document_code"] for source in body["sources"]] == ["NUT-FIN-INS-004"]
+
+
+def test_query_refers_uncovered_questions_to_staff(api):
+    body = api.client.post("/knowledge/query", headers=api.login("student01"),
+                           json={"question": "What is the capital of France?"}).json()
+    assert body["answered"] is False and body["sources"] == [] and "contact" in body["answer"]

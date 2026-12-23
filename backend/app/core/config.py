@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     # Passages scoring below this cosine similarity are not returned. See docs/knowledge_base.md.
     retrieval_min_score: float = 0.38
     retrieval_limit: int = 4
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.1-flash-lite"
+    gemini_timeout_seconds: int = 30
 
 
 @lru_cache

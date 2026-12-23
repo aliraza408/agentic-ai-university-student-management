@@ -28,7 +28,7 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `GET /courses/mine` | Teacher |
 | `GET /courses/{id}/students` | Assigned teacher, HOD of the course's department, admin |
 | `GET /departments/{id}/students` | HOD of that department, admin |
-| `POST /knowledge/search` | Any signed-in user |
+| `POST /knowledge/query` (cited answer), `POST /knowledge/search` (passages only) | Any signed-in user |
 | `POST /knowledge/ingest` | Admin |
 
 ## Errors
@@ -40,4 +40,4 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | 404 | Record does not exist |
 | 409 | Conflicts with existing data |
 | 422 | Request body failed validation |
-| 503 | Weaviate is unreachable or the documents are not ingested |
+| 503 | Weaviate or Gemini is unavailable, or the documents are not ingested |
