@@ -1,0 +1,40 @@
+# API
+
+Run from `backend/`:
+
+```powershell
+.venv/Scripts/python -m uvicorn app.main:app --reload
+```
+
+Interactive documentation is at `http://127.0.0.1:8000/docs`.
+
+## Signing in
+
+`POST /auth/login` with `{"email": "...", "password": "..."}` returns `access_token`. Send it on every other request as `Authorization: Bearer <token>`. In the interactive documentation, paste it into **Authorize**.
+
+Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the user ID; role and scope are read from the database on each request, so deactivating a user takes effect at once.
+
+## Endpoints
+
+| Method and path | Who may call it |
+|---|---|
+| `GET /health` | Anyone |
+| `POST /auth/login` | Anyone |
+| `GET /auth/me` | Any signed-in user |
+| `GET /users`, `POST /users`, `PATCH /users/{id}` | Admin |
+| `GET /students/me`, `/students/me/results`, `/students/me/fees` | Student |
+| `GET /students/{id}`, `/students/{id}/results` | That student, HOD of their department, admin |
+| `GET /students/{id}/fees` | That student, finance officer, admin |
+| `GET /courses/mine` | Teacher |
+| `GET /courses/{id}/students` | Assigned teacher, HOD of the course's department, admin |
+| `GET /departments/{id}/students` | HOD of that department, admin |
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| 401 | Missing, invalid or expired token, wrong login, or inactive account |
+| 403 | Signed in but not allowed. Returned for unknown IDs too, unless you are allowed to see them |
+| 404 | Record does not exist |
+| 409 | Conflicts with existing data |
+| 422 | Request body failed validation |

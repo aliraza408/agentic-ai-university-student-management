@@ -2,7 +2,7 @@
 
 A simulated university services platform. Students and staff use a chat interface; a LangGraph Supervisor coordinates specialist agents that read university records and policy documents, and submit selected requests for human review.
 
-> **Status:** the database schema, migration and sample data are ready. The API, agents and frontend are not written yet.
+> **Status:** the database, sample data, login and role permissions are ready. Attendance and request endpoints, agents and the frontend are not written yet.
 
 ## Features (planned)
 
@@ -100,7 +100,13 @@ It can be run again without creating duplicates. Every sample user has that pass
 
 ## API usage
 
-To be added with the API.
+Set `JWT_SECRET_KEY` in `.env` to a random value of 32 or more characters, then run from `backend/`:
+
+```powershell
+.venv/Scripts/python -m uvicorn app.main:app --reload
+```
+
+See [docs/api.md](docs/api.md) for sign-in and endpoints.
 
 ## Documentation
 
