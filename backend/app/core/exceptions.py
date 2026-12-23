@@ -25,6 +25,10 @@ class NotFoundError(AppError):
     message = "Not found"
 
 
+class ServiceUnavailable(AppError):
+    status_code = 503
+
+
 class ConflictError(AppError):
     status_code = 409
     message = "Already exists"

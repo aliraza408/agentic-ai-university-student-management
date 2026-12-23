@@ -1,0 +1,60 @@
+"""The Weaviate collection that holds policy passages and their vectors."""
+
+from contextlib import contextmanager
+from dataclasses import asdict
+
+import weaviate
+from weaviate.classes.config import Configure, DataType, Property, VectorDistances
+from weaviate.classes.data import DataObject
+from weaviate.classes.init import Auth
+from weaviate.classes.query import MetadataQuery
+from weaviate.exceptions import WeaviateBaseError
+from weaviate.util import generate_uuid5
+
+from app.core.config import get_settings
+from app.core.exceptions import ServiceUnavailable
+from app.rag.chunker import Chunk
+
+_TEXT = ("document_code", "title", "version", "filename", "section", "text")
+
+
+@contextmanager
+def connect():
+    settings = get_settings()
+    try:
+        client = weaviate.connect_to_local(
+            host=settings.weaviate_host, port=settings.weaviate_http_port,
+            grpc_port=settings.weaviate_grpc_port,
+            auth_credentials=Auth.api_key(settings.weaviate_api_key) if settings.weaviate_api_key else None)
+        try:
+            yield client
+        finally:
+            client.close()
+    except WeaviateBaseError as error:
+        raise ServiceUnavailable("The policy knowledge base is not available right now") from error
+
+
+def replace_all(client, name: str, chunks: list[Chunk], vectors: list[list[float]]) -> None:
+    """Rebuilds the collection, so removed or edited documents leave nothing behind."""
+    client.collections.delete(name)
+    collection = client.collections.create(
+        name,
+        properties=[Property(name=field, data_type=DataType.TEXT) for field in _TEXT]
+        + [Property(name="page", data_type=DataType.INT), Property(name="index", data_type=DataType.INT)],
+        vector_config=Configure.Vectors.self_provided(
+            vector_index_config=Configure.VectorIndex.hnsw(distance_metric=VectorDistances.COSINE)))
+    result = collection.data.insert_many([
+        DataObject(properties=asdict(chunk), vector=vector,
+                   uuid=generate_uuid5(f"{chunk.filename}:{chunk.index}"))
+        for chunk, vector in zip(chunks, vectors, strict=True)])
+    if result.has_errors:
+        raise ServiceUnavailable("Some policy passages could not be stored")
+
+
+def nearest(client, name: str, vector: list[float], limit: int) -> list[tuple[Chunk, float]]:
+    """The closest passages with their cosine similarity, best first."""
+    if not client.collections.exists(name):
+        raise ServiceUnavailable("The policy documents have not been ingested yet")
+    response = client.collections.get(name).query.near_vector(
+        near_vector=vector, limit=limit, return_metadata=MetadataQuery(distance=True))
+    return [(Chunk(**item.properties), 1 - item.metadata.distance) for item in response.objects]

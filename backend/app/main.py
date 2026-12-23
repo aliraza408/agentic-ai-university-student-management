@@ -3,12 +3,12 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api.routes import academic, auth, fees, students, users
+from app.api.routes import academic, auth, fees, knowledge, students, users
 from app.core.exceptions import AppError
 
 app = FastAPI(title="University Student Management API")
 
-for module in (auth, users, students, academic, fees):
+for module in (auth, users, students, academic, fees, knowledge):
     app.include_router(module.router)
 
 

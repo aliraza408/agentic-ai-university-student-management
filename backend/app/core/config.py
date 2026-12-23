@@ -18,6 +18,16 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    weaviate_host: str = "localhost"
+    weaviate_http_port: int = 8081
+    weaviate_grpc_port: int = 50052
+    weaviate_api_key: str = ""
+    weaviate_collection: str = "PolicyChunk"
+    policy_documents_dir: str = str(Path(__file__).resolve().parents[3] / "policy_documents")
+    # Passages scoring below this cosine similarity are not returned. See docs/knowledge_base.md.
+    retrieval_min_score: float = 0.38
+    retrieval_limit: int = 4
 
 
 @lru_cache
