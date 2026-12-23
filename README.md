@@ -2,7 +2,7 @@
 
 A simulated university services platform. Students and staff use a chat interface; a LangGraph Supervisor coordinates specialist agents that read university records and policy documents, and submit selected requests for human review.
 
-> **Status:** the database, sample data, login and role permissions are ready. Attendance and request endpoints, agents and the frontend are not written yet.
+> **Status:** the database, sample data, login, role permissions and policy search are ready. Attendance and request endpoints, agents and the frontend are not written yet.
 
 ## Features (planned)
 
@@ -98,6 +98,20 @@ It can be run again without creating duplicates. Every sample user has that pass
 | Finance officer | `finance@university.test` |
 | Admin | `admin@university.test` |
 
+## Policy knowledge base
+
+Start Weaviate, then index the documents from `backend/`. The embedding model is downloaded on first use.
+
+```powershell
+docker compose up -d --wait weaviate
+```
+
+```powershell
+.venv/Scripts/python -m scripts.ingest_documents
+```
+
+The tests also need Weaviate running. See [docs/knowledge_base.md](docs/knowledge_base.md).
+
 ## API usage
 
 Set `JWT_SECRET_KEY` in `.env` to a random value of 32 or more characters, then run from `backend/`:
@@ -113,3 +127,4 @@ See [docs/api.md](docs/api.md) for sign-in and endpoints.
 - [Requirements, architecture and roles](docs/architecture.md)
 - [LangGraph flow](docs/agent_workflow.md)
 - [Database schema](docs/database_erd.md)
+- [Policy knowledge base](docs/knowledge_base.md)
