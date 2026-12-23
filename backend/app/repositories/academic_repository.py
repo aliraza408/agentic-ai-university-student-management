@@ -1,0 +1,45 @@
+"""Queries for courses, teaching assignments and results."""
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.db import models as m
+
+
+def get_course(db: Session, course_id: int) -> m.Course | None:
+    return db.get(m.Course, course_id)
+
+
+def _assignments(user_id: int):
+    return (select(m.TeacherCourse).join(m.Teacher, m.Teacher.id == m.TeacherCourse.teacher_id)
+            .where(m.Teacher.user_id == user_id))
+
+
+def assigned_semester_ids(db: Session, user_id: int, course_id: int) -> list[int]:
+    query = _assignments(user_id).where(m.TeacherCourse.course_id == course_id)
+    return [row.semester_id for row in db.scalars(query)]
+
+
+def is_assigned(db: Session, user_id: int, course_id: int) -> bool:
+    return bool(assigned_semester_ids(db, user_id, course_id))
+
+
+def assigned_courses(db: Session, user_id: int) -> list[tuple[m.Course, str]]:
+    query = (select(m.Course, m.Semester.name)
+             .join(m.TeacherCourse, m.TeacherCourse.course_id == m.Course.id)
+             .join(m.Teacher, m.Teacher.id == m.TeacherCourse.teacher_id)
+             .join(m.Semester, m.Semester.id == m.TeacherCourse.semester_id)
+             .where(m.Teacher.user_id == user_id)
+             .order_by(m.Semester.start_date, m.Course.course_code))
+    return list(db.execute(query))
+
+
+def results_for_student(db: Session, student_id: int):
+    """One row per enrollment, with its result when there is one."""
+    query = (select(m.Semester.name, m.Course, m.Enrollment.status, m.Result)
+             .join(m.Enrollment, m.Enrollment.semester_id == m.Semester.id)
+             .join(m.Course, m.Course.id == m.Enrollment.course_id)
+             .outerjoin(m.Result, m.Result.enrollment_id == m.Enrollment.id)
+             .where(m.Enrollment.student_id == student_id)
+             .order_by(m.Semester.start_date, m.Course.course_code))
+    return list(db.execute(query))

@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     database_url: str
     app_env: str = "development"
     seed_user_password: str | None = None
+    jwt_secret_key: str = ""
+    jwt_algorithm: str = "HS256"
+    access_token_expire_minutes: int = 30
 
 
 @lru_cache

@@ -1,0 +1,68 @@
+"""Who may access what. Every rule is checked against the database.
+
+A refusal is the same whether or not the record exists, so IDs cannot be probed.
+"""
+
+from dataclasses import dataclass
+
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import PermissionDenied
+from app.repositories import academic_repository, student_repository, user_repository
+
+
+@dataclass(frozen=True)
+class CurrentUser:
+    id: int
+    full_name: str
+    email: str
+    role: str
+
+
+def _heads_department(db: Session, user: CurrentUser, department_id: int) -> bool:
+    if user.role != "hod":
+        return False
+    department = user_repository.get_department(db, department_id)
+    return department is not None and department.hod_user_id == user.id
+
+
+def _is_student(db: Session, user: CurrentUser, student_id: int) -> bool:
+    if user.role != "student":
+        return False
+    own = student_repository.get_by_user_id(db, user.id)
+    return own is not None and own.id == student_id
+
+
+def require_academic_access(db: Session, user: CurrentUser, student_id: int) -> None:
+    """Profile and results: the student, the HOD of their department, or an admin."""
+    if user.role == "admin" or _is_student(db, user, student_id):
+        return
+    student = student_repository.get(db, student_id)
+    if student and _heads_department(db, user, student.department_id):
+        return
+    raise PermissionDenied()
+
+
+def require_fee_access(db: Session, user: CurrentUser, student_id: int) -> None:
+    """Fee records: the student, the finance officer, or an admin."""
+    if user.role in ("admin", "finance_officer") or _is_student(db, user, student_id):
+        return
+    raise PermissionDenied()
+
+
+def require_course_access(db: Session, user: CurrentUser, course_id: int) -> None:
+    """Class list: an assigned teacher, the HOD of the course's department, or an admin."""
+    if user.role == "admin":
+        return
+    if user.role == "teacher" and academic_repository.is_assigned(db, user.id, course_id):
+        return
+    course = academic_repository.get_course(db, course_id)
+    if course and _heads_department(db, user, course.department_id):
+        return
+    raise PermissionDenied()
+
+
+def require_department_access(db: Session, user: CurrentUser, department_id: int) -> None:
+    if user.role == "admin" or _heads_department(db, user, department_id):
+        return
+    raise PermissionDenied()
