@@ -73,13 +73,13 @@ Identity always comes from the verified JWT, never from chat text.
 | Finance Officer | Fee records | Manage fees; review installments | No academic changes |
 | Admin | University-wide records | Manage users and system administration | No request approvals (proposed) |
 
-## 4. Business rules (proposed, not yet approved)
+## 4. Business rules
 
-Neither source document defines these.
+Neither source document defines these. The grade scale is approved: it follows the Grading Policy (NUT-ACA-GRD-007). The other rules are still proposals.
 
 | Rule | Proposal |
 |---|---|
-| Grade points (minimum marks = points) | 85=4.0, 80=3.7, 75=3.3, 71=3.0, 68=2.7, 64=2.3, 61=2.0, 58=1.7, 54=1.3, 50=1.0, below 50=0 |
+| Grade points (minimum marks = points) | 85=4.0, 80=3.7, 75=3.3, 70=3.0, 65=2.7, 60=2.3, 55=2.0, 50=1.0, below 50=0. The policy has no grade for 50-54; D (1.0) fills it |
 | Repeated courses | Latest attempt counts |
 | Incomplete or withdrawn courses | Excluded from GPA |
 | Attendance | 75% per course; excused classes are not counted as held |

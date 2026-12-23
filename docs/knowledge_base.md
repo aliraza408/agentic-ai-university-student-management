@@ -55,6 +55,6 @@ These must be settled before GPA and attendance calculations are built.
 
 | Topic | Policy documents | Current code or proposal |
 |---|---|---|
-| Grade scale | B 70-74, B- 65-69, C+ 60-64, C 55-59, F below 50; nothing for 50-54 | `core/grading.py` uses 71/68/64/61 and has C-, D+ and D |
+| Marks 50-54 | No grade is given, so policy search cannot answer for this range | `core/grading.py` gives D (1.0); add it to the Grading Policy |
 | Excused absence | Not removed from sessions held unless a regulation says so | Proposed: not counted as held |
 | Tuition amount | 15,000 per credit hour (Fee Payment Policy); 45,000 per semester (Student Handbook) | Sample vouchers are 85,000 |
