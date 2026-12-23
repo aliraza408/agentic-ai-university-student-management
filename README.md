@@ -1,0 +1,109 @@
+# AI-Powered University Student Management System
+
+A simulated university services platform. Students and staff use a chat interface; a LangGraph Supervisor coordinates specialist agents that read university records and policy documents, and submit selected requests for human review.
+
+> **Status:** the database schema, migration and sample data are ready. The API, agents and frontend are not written yet.
+
+## Features (planned)
+
+- Results, registered courses, semester GPA and CGPA
+- Attendance and examination eligibility
+- Fee status and installment requests
+- Attendance correction with teacher or HOD approval
+- Policy answers with source references
+- Role-based access for Student, Teacher, HOD, Finance Officer and Admin
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Language and LLM | Python, Gemini API |
+| Agent orchestration | LangGraph, LangChain for integrations |
+| Backend | FastAPI, Pydantic |
+| Database | PostgreSQL |
+| Vector database | Weaviate |
+| Security | JWT, backend-enforced RBAC |
+| Frontend | Streamlit |
+| Deployment | Docker, Docker Compose |
+
+## Agents
+
+| Agent | Responsibility |
+|---|---|
+| Supervisor | Routes requests and combines results |
+| Academic | Courses, results, prerequisites, GPA and CGPA |
+| Student Records | Profile, attendance and fees |
+| Request Management | Creates and tracks requests |
+
+## Project structure
+
+```text
+backend/            FastAPI, agents, RAG, database, tests
+frontend/           Streamlit app
+policy_documents/   Source files for the knowledge base
+docs/               Design documents
+```
+
+## Configuration
+
+Create your local environment file, then set the passwords, the JWT secret, `GEMINI_API_KEY` and `GEMINI_MODEL`.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+## Database setup
+
+Requires Python, and either Docker Desktop or a local PostgreSQL. Run from the project root, after creating `.env`.
+
+With a local PostgreSQL, create an empty database, set `DATABASE_URL` in `.env` to it (usually port 5432) and skip the first command.
+
+```powershell
+docker compose up -d --wait postgres
+```
+
+```powershell
+python -m venv backend/.venv
+```
+
+```powershell
+backend/.venv/Scripts/python -m pip install -r backend/requirements-dev.txt
+```
+
+```powershell
+backend/.venv/Scripts/alembic -c backend/alembic.ini upgrade head
+```
+
+The Docker database listens on port 5433. To run the tests, from `backend/`:
+
+```powershell
+.venv/Scripts/python -m pytest
+```
+
+## Sample data
+
+Set `SEED_USER_PASSWORD` in `.env`, then run from `backend/`:
+
+```powershell
+.venv/Scripts/python -m scripts.seed_database
+```
+
+It can be run again without creating duplicates. Every sample user has that password.
+
+| Role | Email |
+|---|---|
+| Students | `student01@university.test` to `student30@university.test` |
+| Teachers | `teacher1@university.test` to `teacher5@university.test` |
+| HOD (Computer Science) | `hod.cs@university.test` |
+| Finance officer | `finance@university.test` |
+| Admin | `admin@university.test` |
+
+## API usage
+
+To be added with the API.
+
+## Documentation
+
+- [Requirements, architecture and roles](docs/architecture.md)
+- [LangGraph flow](docs/agent_workflow.md)
+- [Database schema](docs/database_erd.md)
