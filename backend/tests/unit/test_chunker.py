@@ -42,3 +42,11 @@ def test_passages_fit_the_embedding_model(chunks):
     model = get_model()
     longest = max(len(model.tokenizer(chunk.embedding_text)["input_ids"]) for chunk in chunks)
     assert longest <= model.max_seq_length
+
+
+def test_a_picture_notice_is_split_by_its_headings(documents):
+    handbook = next(d for d in documents if d.code == "NUT-STU-HBK-010")
+    notice = "LIBRARY NOTICE\nOPENING HOURS\nFriday: 8 to 8\nQUIET ZONE\nLevel 2"
+    added = [c for c in chunk_document(handbook, [(6, notice)]) if c.section.startswith("Library notice")]
+    assert [(c.section, c.page, c.text) for c in added] == [
+        ("Library notice: opening hours", 6, "Friday: 8 to 8"), ("Library notice: quiet zone", 6, "Level 2")]

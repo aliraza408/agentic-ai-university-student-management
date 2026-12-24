@@ -7,6 +7,7 @@ Fifteen policy documents in `policy_documents/` are indexed in Weaviate and sear
 | Step | Module (`backend/app/rag/`) | What it does |
 |---|---|---|
 | Load | `loader.py` | Extracts text per page with pypdf; reads document code, title and version |
+| Read pictures | `image_text.py` | Gemini transcribes written notices held as pictures; photos, logos and charts are skipped |
 | Chunk | `chunker.py` | Splits by section, keeping bullets and table rows whole, at most 120 words |
 | Embed | `embeddings.py` | `sentence-transformers/all-MiniLM-L6-v2`, run locally (downloaded on first use) |
 | Store | `vector_store.py` | Weaviate collection `PolicyChunk`, cosine distance, vectors supplied by the backend |
@@ -31,7 +32,7 @@ From `backend/`:
 .venv/Scripts/python -m scripts.ingest_documents
 ```
 
-Ingestion rebuilds the collection, so run it again after any document changes.
+Ingestion rebuilds the collection, so run it again after any document changes. A new picture needs Gemini once; the result is saved in `policy_documents/image_text.json`. Check new transcriptions there against the picture.
 
 ## Answers
 
@@ -43,11 +44,11 @@ Checked by hand with `gemini-3.1-flash-lite`: an instruction planted in a questi
 
 ## Retrieval threshold
 
-Measured on the 18 answerable and 10 unanswerable questions in `tests/integration/test_knowledge.py`:
+Measured on the 21 answerable and 10 unanswerable questions in `tests/integration/test_knowledge.py`:
 
 | Measure | Result |
 |---|---|
-| Best passage comes from an expected policy | 18 of 18 |
+| Best passage comes from an expected policy | 21 of 21 |
 | Lowest score for an answerable question | 0.394 |
 | Highest score for an unanswerable question | 0.371 |
 
@@ -55,7 +56,7 @@ The threshold, 0.38, sits in that narrow gap. Questions phrased very differently
 
 ## Known limits
 
-- The student handbook has one notice stored as an image (library hours and booking details). It is not read.
+- Only written notices in pictures are read. Charts and process diagrams are not. The handbook's library notice is the one notice found.
 - Automated tests use a stand-in for Gemini, so they do not measure the wording of real answers.
 
 ## Differences between the documents and the current design

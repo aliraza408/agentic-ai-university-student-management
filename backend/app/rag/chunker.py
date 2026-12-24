@@ -111,7 +111,25 @@ def _pack(units):
         yield "\n".join(passage)
 
 
-def chunk_document(document: Document) -> list[Chunk]:
+def _notice_sections(notice: str):
+    """Splits a notice at its headings (lines in capitals), so each topic is found on its own."""
+    title, heading, lines = "", "", []
+    for line in filter(None, (raw.strip() for raw in notice.splitlines())):
+        if line.isupper() and ":" not in line:
+            if not title:
+                title = _heading(line.split("|")[-1].strip())
+                continue
+            if lines:
+                yield f"{title}: {heading}" if heading else title, lines
+            heading, lines = line.lower(), []
+        else:
+            lines.append(line)
+    if lines:
+        yield f"{title}: {heading}" if heading else title or "Notice", lines
+
+
+def chunk_document(document: Document, notices: list[tuple[int, str]] = ()) -> list[Chunk]:
+    """`notices` is the (page, text) read from the document's pictures."""
     chunks: list[Chunk] = []
     for section, page, lines in _sections(document):
         if section in _SKIPPED:
@@ -119,4 +137,9 @@ def chunk_document(document: Document) -> list[Chunk]:
         for text in _pack(_units(lines)):
             chunks.append(Chunk(document.code, document.title, document.version, document.filename,
                                 section, page, len(chunks), text))
+    for page, notice in notices:
+        for section, lines in _notice_sections(notice):
+            for text in _pack(lines):
+                chunks.append(Chunk(document.code, document.title, document.version, document.filename,
+                                    section, page, len(chunks), text))
     return chunks

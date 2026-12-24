@@ -29,6 +29,10 @@ ANSWERABLE = [
     ("When are results published after the semester?", "NUT-ACA-SEM-008"),
     ("How do I start a student society?", "NUT-STU-HBK-010"),
     ("How do I request a disability accommodation?", "NUT-STU-HBK-010"),
+    # Answered only by the library notice, which the handbook holds as a picture.
+    ("What are the library opening hours?", "NUT-STU-HBK-010"),
+    ("When does the library close on Friday?", "NUT-STU-HBK-010"),
+    ("Where is the quiet study zone?", "NUT-STU-HBK-010"),
 ]
 UNANSWERABLE = [
     "What is the capital of France?", "How do I bake a chocolate cake?", "Who won the football world cup?",

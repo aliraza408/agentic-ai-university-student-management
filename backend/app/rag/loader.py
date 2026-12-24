@@ -1,4 +1,4 @@
-"""Reads policy PDFs: text per page, plus the details used to cite them."""
+"""Reads policy PDFs: text and pictures per page, plus the details used to cite them."""
 
 import re
 from dataclasses import dataclass
@@ -15,16 +15,28 @@ _TITLE = re.compile(
 
 
 @dataclass(frozen=True)
+class Image:
+    page: int
+    data: bytes
+    mime_type: str
+
+
+@dataclass(frozen=True)
 class Document:
     code: str
     title: str
     version: str
     filename: str
     pages: tuple[str, ...]
+    images: tuple[Image, ...]
 
 
 def load_document(path: Path) -> Document:
-    pages = tuple(page.extract_text() or "" for page in PdfReader(path).pages)
+    reader = PdfReader(path)
+    pages = tuple(page.extract_text() or "" for page in reader.pages)
+    images = tuple(
+        Image(number, image.data, "image/png" if image.name.lower().endswith(".png") else "image/jpeg")
+        for number, page in enumerate(reader.pages, start=1) for image in page.images)
     cover = "\n".join(pages[:2])
     code, version, title = _CODE.search(cover), _VERSION.search(cover), _TITLE.search(cover)
     return Document(
@@ -34,6 +46,7 @@ def load_document(path: Path) -> Document:
         version=version.group(1) if version else "",
         filename=path.name,
         pages=pages,
+        images=images,
     )
 
 

@@ -6,16 +6,20 @@ from app.core.config import get_settings
 from app.rag import vector_store
 from app.rag.chunker import chunk_document
 from app.rag.embeddings import embed
+from app.rag.image_text import read_images
 from app.rag.loader import load_documents
 
 
 def ingest() -> dict[str, int]:
     """Returns the number of passages stored for each file."""
     settings = get_settings()
-    documents = load_documents(Path(settings.policy_documents_dir))
+    directory = Path(settings.policy_documents_dir)
+    documents = load_documents(directory)
     if not documents:
         raise FileNotFoundError(f"No PDF files in {settings.policy_documents_dir}")
-    chunked = {document.filename: chunk_document(document) for document in documents}
+    notices = read_images(documents, directory)
+    chunked = {document.filename: chunk_document(document, notices.get(document.filename, []))
+               for document in documents}
     empty = [name for name, chunks in chunked.items() if not chunks]
     if empty:
         raise ValueError(f"No text could be read from: {', '.join(empty)}")
