@@ -1,7 +1,6 @@
 """Grading scale and academic rules.
 
-The scale is the Grading Policy's (NUT-ACA-GRD-007). The policy gives no grade
-for 50-54, so D (1.00) fills that range. See docs/architecture.md.
+The scale is the Grading Policy's (NUT-ACA-GRD-007).
 """
 
 from decimal import Decimal

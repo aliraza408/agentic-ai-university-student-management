@@ -7,7 +7,7 @@ import weaviate
 from weaviate.classes.config import Configure, DataType, Property, VectorDistances
 from weaviate.classes.data import DataObject
 from weaviate.classes.init import Auth
-from weaviate.classes.query import MetadataQuery
+from weaviate.classes.query import Filter, MetadataQuery
 from weaviate.exceptions import WeaviateBaseError
 from weaviate.util import generate_uuid5
 
@@ -40,7 +40,8 @@ def replace_all(client, name: str, chunks: list[Chunk], vectors: list[list[float
     collection = client.collections.create(
         name,
         properties=[Property(name=field, data_type=DataType.TEXT) for field in _TEXT]
-        + [Property(name="page", data_type=DataType.INT), Property(name="index", data_type=DataType.INT)],
+        + [Property(name="page", data_type=DataType.INT), Property(name="index", data_type=DataType.INT),
+           Property(name="picture", data_type=DataType.BOOL)],
         vector_config=Configure.Vectors.self_provided(
             vector_index_config=Configure.VectorIndex.hnsw(distance_metric=VectorDistances.COSINE)))
     result = collection.data.insert_many([
@@ -58,3 +59,12 @@ def nearest(client, name: str, vector: list[float], limit: int) -> list[tuple[Ch
     response = client.collections.get(name).query.near_vector(
         near_vector=vector, limit=limit, return_metadata=MetadataQuery(distance=True))
     return [(Chunk(**item.properties), 1 - item.metadata.distance) for item in response.objects]
+
+
+def pictures_on_page(client, name: str, document_code: str, page: int) -> list[Chunk]:
+    """What was read from the pictures and charts of one page, in reading order."""
+    response = client.collections.get(name).query.fetch_objects(
+        filters=Filter.all_of([Filter.by_property("document_code").equal(document_code),
+                               Filter.by_property("page").equal(page),
+                               Filter.by_property("picture").equal(True)]))
+    return sorted((Chunk(**item.properties) for item in response.objects), key=lambda c: c.index)

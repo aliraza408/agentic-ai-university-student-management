@@ -10,24 +10,16 @@ from dataclasses import dataclass
 from app.rag.loader import Document
 
 MAX_WORDS = 120
+MAX_TITLE_WORDS = 10
 BULLET = "\x7f"
 
 # Page furniture repeated on every page.
-_NOISE = re.compile(
-    r"^(NUT\s+\|\s+CONTROLLED SAMPLE PUBLICATION.*|NUT\s+/\s+STUDENT AFFAIRS STUDENT HANDBOOK.*"
-    r"|CONTROLLED SAMPLE PUBLICATION\s+\|.*|Tables in this section are illustrative test data.*"
-    r"|conditions\.)$")
-_NUMBERED = re.compile(r"^(?:0\d|1\d) (?:/ )?([A-Z].+)$")
-_NAMED = ("Policy at a glance", "Governance and interpretation", "Key terms and controlled vocabulary",
-          "Policy requirements", "Operational schedules and decision controls",
-          "Process and responsibility matrix", "System implementation notes",
-          "Records, exceptions and audit requirements", "Related documents and controlled forms",
-          "Document approval and revision history", "Visual appendix and reference material")
-# The same administrative wording appears in every document, so indexing it
-# would fill search results with text that answers nothing.
-_SKIPPED = {"Governance and interpretation", "System implementation notes",
-            "Records, exceptions and audit requirements", "Related documents and controlled forms",
-            "Document approval and revision history", "Visual appendix and reference material"}
+_NOISE = re.compile(r"^(NUT \| .* \| Fictional.*|\d+|Shared rules: .*)$")
+# The handbook names each page's section in its footer.
+_FOOTER = re.compile(r"^\d+\s+.*Student Handbook.*· Fictional (.+)$")
+_NUMBER = re.compile(r"^\d\d ")
+# Cross-references and a table of contents answer nothing and crowd search results.
+_SKIPPED = {"See also", "Contents"}
 
 
 @dataclass(frozen=True)
@@ -40,6 +32,7 @@ class Chunk:
     page: int
     index: int
     text: str
+    picture: bool = False  # read from a picture, drawing or scan
 
     @property
     def embedding_text(self) -> str:
@@ -53,29 +46,47 @@ def _heading(text: str) -> str:
     return _ACRONYMS.sub(lambda m: "FAQs" if m[0].lower() == "faqs" else m[0].upper(), text.capitalize())
 
 
+def _lines(page: str):
+    return [line.strip() for line in page.splitlines()
+            if line.strip() and not _NOISE.match(line.strip())]
+
+
 def _sections(document: Document):
-    """Yields (section, page, lines). The cover and document control are left out."""
-    section, start, lines, wrapped = None, 0, [], False
+    """Yields (section, page, lines), following the headings or the page footer."""
+    section, start, lines = "Document details", 1, []
     for number, page in enumerate(document.pages, start=1):
-        for raw in page.splitlines():
-            line = raw.strip()
-            if not line or _NOISE.match(line):
-                continue
-            numbered = _NUMBERED.match(line)
-            # A long heading wraps onto a second line, also in capitals.
-            if section and not lines and wrapped and line.isupper():
-                section = _heading(f"{section} {line}")
-                wrapped = False
-                continue
-            wrapped = bool(numbered) and line.isupper()
-            if line in _NAMED or numbered:
-                if section and lines:
+        found = _lines(page)
+        footer = next((m for m in map(_FOOTER.match, found) if m), None)
+        headings = document.headings[number - 1] if document.headings else frozenset()
+        if footer:
+            if lines:
+                yield section, start, lines
+            # Each sub-heading of the page starts a passage of its own, named after both.
+            name, lines = footer[1], []
+            for line in found:
+                if _FOOTER.match(line) or _NUMBER.match(line):
+                    continue
+                if line in headings:
+                    if lines:
+                        yield name, number, lines
+                    repeats = line.lower().startswith(footer[1].lower())
+                    name, lines = line if repeats else f"{footer[1]}: {line}", []
+                else:
+                    lines.append(line)
+            if lines:
+                yield name, number, lines
+            lines = []
+            continue
+        for line in found:
+            if line in headings:
+                if lines:
                     yield section, start, lines
-                section = _heading(numbered.group(1)) if numbered else line
-                start, lines = number, []
-            elif section:
+                section, start, lines = _NUMBER.sub("", line), number, []
+            else:
+                if not lines:
+                    start = number
                 lines.append(line)
-    if section and lines:
+    if lines:
         yield section, start, lines
 
 
@@ -126,7 +137,13 @@ def _visual_sections(kind: str, content: str):
     if not rest and ". " in first:  # a description written as one paragraph
         first, remainder = first.split(". ", 1)
         rest = [remainder]
-    title = _heading(first.split("|")[-1].strip())
+    # Gemini sometimes labels the title itself ("Chart: ..."), whatever kind it reported.
+    name = re.sub(r"^(chart|diagram):\s*", "", first.split("|")[-1].strip(), flags=re.IGNORECASE)
+    words = name.split()
+    if len(words) > MAX_TITLE_WORDS:  # no title of its own: keep every word as content
+        rest = [first, *rest]
+        name = re.split(r" \(|, | - ", " ".join(words[:MAX_TITLE_WORDS]))[0]
+    title = _heading(name)
     if kind not in ("notice", "form", "table", "page"):
         # Says that the words are a description, not the document's own text.
         title = f"{kind.capitalize()}: {title}"
@@ -143,18 +160,21 @@ def _visual_sections(kind: str, content: str):
 
 def chunk_document(document: Document, visuals: list = ()) -> list[Chunk]:
     """`visuals` is what was read from pictures, drawings and scanned pages."""
-    sections = [s for s in _sections(document) if s[0] not in _SKIPPED]
-    if not sections:
-        # A layout without the expected headings is split page by page instead.
-        sections = [(f"Page {number}", number, lines)
+    # A chart's own text comes out jumbled, so its reading replaces it when there is one.
+    drawn = {visual.page for visual in visuals if visual.kind in ("chart", "diagram")}
+    sections = [(name, page, lines, False) for name, page, lines in _sections(document)
+                if name not in _SKIPPED and not (name.startswith("Chart:") and page in drawn)]
+    # A layout without headings or footers is split page by page instead.
+    if all(name == "Document details" for name, *_ in sections):
+        sections = [(f"Page {number}", number, lines, False)
                     for number, page in enumerate(document.pages, start=1)
-                    if (lines := [line.strip() for line in page.splitlines()
-                                  if line.strip() and not _NOISE.match(line.strip())])]
-    sections += [(name, visual.page, lines) for visual in visuals
+                    if (lines := _lines(page))]
+    sections += [(name, visual.page, lines, True) for visual in visuals
                  for name, lines in _visual_sections(visual.kind, visual.text)]
     chunks: list[Chunk] = []
-    for section, page, lines in sections:
+    for section, page, lines, picture in sections:
         for text in _pack(_units(lines)):
             chunks.append(Chunk(document.code, document.title, document.version, document.filename,
-                                section, page, len(chunks), text))
+                                section, page, len(chunks), text,
+                                picture))
     return chunks

@@ -27,6 +27,8 @@ class Settings(BaseSettings):
     policy_documents_dir: str = str(Path(__file__).resolve().parents[3] / "policy_documents")
     # Passages scoring below this cosine similarity are not returned. See docs/knowledge_base.md.
     retrieval_min_score: float = 0.38
+    # Once one passage reaches the score above, weaker ones may support it.
+    retrieval_support_score: float = 0.30
     retrieval_limit: int = 4
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.1-flash-lite"
