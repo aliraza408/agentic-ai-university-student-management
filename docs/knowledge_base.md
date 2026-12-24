@@ -7,7 +7,7 @@ Fifteen policy documents in `policy_documents/` are indexed in Weaviate and sear
 | Step | Module (`backend/app/rag/`) | What it does |
 |---|---|---|
 | Load | `loader.py` | Extracts text per page with pypdf; reads document code, title and version |
-| Read pictures | `image_text.py` | Gemini transcribes written notices held as pictures; photos, logos and charts are skipped |
+| Read visuals | `image_text.py` | Gemini reads every embedded picture (notices, tables, charts, diagrams, photos, logos), diagrams and charts drawn into a page, and scanned pages |
 | Chunk | `chunker.py` | Splits by section, keeping bullets and table rows whole, at most 120 words |
 | Embed | `embeddings.py` | `sentence-transformers/all-MiniLM-L6-v2`, run locally (downloaded on first use) |
 | Store | `vector_store.py` | Weaviate collection `PolicyChunk`, cosine distance, vectors supplied by the backend |
@@ -32,7 +32,7 @@ From `backend/`:
 .venv/Scripts/python -m scripts.ingest_documents
 ```
 
-Ingestion rebuilds the collection, so run it again after any document changes. A new picture needs Gemini once; the result is saved in `policy_documents/image_text.json`. Check new transcriptions there against the picture.
+Ingestion rebuilds the collection, so run it again after any document changes. New pictures and pages are sent to Gemini once, and the results are saved in `policy_documents/image_text.json`. A new document makes one request for each drawn page and picture, so it can take several minutes. Check new readings against the document.
 
 ## Answers
 
@@ -44,19 +44,21 @@ Checked by hand with `gemini-3.1-flash-lite`: an instruction planted in a questi
 
 ## Retrieval threshold
 
-Measured on the 21 answerable and 10 unanswerable questions in `tests/integration/test_knowledge.py`:
+Measured on the 24 answerable and 10 unanswerable questions in `tests/integration/test_knowledge.py`:
 
 | Measure | Result |
 |---|---|
-| Best passage comes from an expected policy | 21 of 21 |
-| Lowest score for an answerable question | 0.394 |
-| Highest score for an unanswerable question | 0.371 |
+| Best passage comes from an expected policy | 24 of 24 |
+| Lowest score for an answerable question (first 18) | 0.394 |
+| Highest score for an unanswerable question (photos excluded) | 0.371 |
 
 The threshold, 0.38, sits in that narrow gap. Questions phrased very differently from the documents may fall below it, so the Knowledge Base then refers the user to staff. Adding documents or changing the model means measuring again.
 
 ## Known limits
 
-- Only written notices in pictures are read. Charts and process diagrams are not. The handbook's library notice is the one notice found.
+- Photo and logo descriptions are returned only when the question mentions a photo, picture, image or logo.
+- Readings are Gemini's and can be wrong. Text cut off inside a picture stays cut off, as in the handbook's workflow diagram.
+- A document without the usual headings is split page by page, so its citations name pages, not sections.
 - Automated tests use a stand-in for Gemini, so they do not measure the wording of real answers.
 
 ## Differences between the documents and the current design

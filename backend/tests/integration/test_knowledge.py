@@ -33,6 +33,10 @@ ANSWERABLE = [
     ("What are the library opening hours?", "NUT-STU-HBK-010"),
     ("When does the library close on Friday?", "NUT-STU-HBK-010"),
     ("Where is the quiet study zone?", "NUT-STU-HBK-010"),
+    # Read from a chart, a process diagram and a photograph.
+    ("What percentage is shown for study support in the student success chart?", "NUT-STU-HBK-010"),
+    ("What are the steps in the request management workflow?", "NUT-STU-HBK-010"),
+    ("Is there a photo of students working on a robot?", "NUT-DEP-REG-014"),
 ]
 UNANSWERABLE = [
     "What is the capital of France?", "How do I bake a chocolate cake?", "Who won the football world cup?",

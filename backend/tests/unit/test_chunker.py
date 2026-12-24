@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from app.core.config import get_settings
-from app.rag.chunker import chunk_document
-from app.rag.loader import load_documents
+from app.rag.chunker import MAX_WORDS, chunk_document
+from app.rag.image_text import Visual
+from app.rag.loader import Document, load_documents
 
 
 @pytest.fixture(scope="module")
@@ -47,6 +48,24 @@ def test_passages_fit_the_embedding_model(chunks):
 def test_a_picture_notice_is_split_by_its_headings(documents):
     handbook = next(d for d in documents if d.code == "NUT-STU-HBK-010")
     notice = "LIBRARY NOTICE\nOPENING HOURS\nFriday: 8 to 8\nQUIET ZONE\nLevel 2"
-    added = [c for c in chunk_document(handbook, [(6, notice)]) if c.section.startswith("Library notice")]
+    added = [c for c in chunk_document(handbook, [Visual(6, "notice", notice)]) if c.section.startswith("Library notice")]
     assert [(c.section, c.page, c.text) for c in added] == [
         ("Library notice: opening hours", 6, "Friday: 8 to 8"), ("Library notice: quiet zone", 6, "Level 2")]
+
+
+def test_a_chart_is_marked_as_a_description(documents):
+    chunks = chunk_document(documents[0], [Visual(2, "chart", "Pass rates\nPhysics 80%")])
+    assert [c.text for c in chunks if c.section == "Chart: Pass rates"] == ["Physics 80%"]
+
+
+def test_a_one_paragraph_description_is_named_by_its_first_sentence(documents):
+    chunks = chunk_document(documents[0], [Visual(1, "photo", "A lab. Students build a robot.")])
+    assert [c.text for c in chunks if c.section == "Photo: A lab"] == ["Students build a robot."]
+
+
+def test_an_unfamiliar_layout_is_still_split():
+    pages = ("Parking rules\nStaff park in zone B.", " ".join(["word"] * 500))
+    chunks = chunk_document(Document("X", "Parking", "1.0", "parking.pdf", pages, ()))
+    assert {c.section for c in chunks} == {"Page 1", "Page 2"}
+    assert "Staff park in zone B." in chunks[0].text
+    assert all(len(c.text.split()) <= MAX_WORDS for c in chunks)

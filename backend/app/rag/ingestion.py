@@ -6,7 +6,7 @@ from app.core.config import get_settings
 from app.rag import vector_store
 from app.rag.chunker import chunk_document
 from app.rag.embeddings import embed
-from app.rag.image_text import read_images
+from app.rag.image_text import read_visuals
 from app.rag.loader import load_documents
 
 
@@ -17,8 +17,8 @@ def ingest() -> dict[str, int]:
     documents = load_documents(directory)
     if not documents:
         raise FileNotFoundError(f"No PDF files in {settings.policy_documents_dir}")
-    notices = read_images(documents, directory)
-    chunked = {document.filename: chunk_document(document, notices.get(document.filename, []))
+    visuals = read_visuals(documents, directory)
+    chunked = {document.filename: chunk_document(document, visuals.get(document.filename, []))
                for document in documents}
     empty = [name for name, chunks in chunked.items() if not chunks]
     if empty:

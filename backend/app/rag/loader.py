@@ -2,6 +2,7 @@
 
 import re
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 
 from pypdf import PdfReader
@@ -17,8 +18,7 @@ _TITLE = re.compile(
 @dataclass(frozen=True)
 class Image:
     page: int
-    data: bytes
-    mime_type: str
+    png: bytes
 
 
 @dataclass(frozen=True)
@@ -31,12 +31,20 @@ class Document:
     images: tuple[Image, ...]
 
 
+def _png(picture) -> bytes:
+    """PDFs hold pictures in many formats (fax scans, JPEG 2000, CMYK); Gemini gets PNG."""
+    if picture.mode not in ("1", "L", "RGB", "RGBA"):
+        picture = picture.convert("RGBA")
+    buffer = BytesIO()
+    picture.save(buffer, "PNG")
+    return buffer.getvalue()
+
+
 def load_document(path: Path) -> Document:
     reader = PdfReader(path)
     pages = tuple(page.extract_text() or "" for page in reader.pages)
-    images = tuple(
-        Image(number, image.data, "image/png" if image.name.lower().endswith(".png") else "image/jpeg")
-        for number, page in enumerate(reader.pages, start=1) for image in page.images)
+    images = tuple(Image(number, _png(image.image))
+                   for number, page in enumerate(reader.pages, start=1) for image in page.images)
     cover = "\n".join(pages[:2])
     code, version, title = _CODE.search(cover), _VERSION.search(cover), _TITLE.search(cover)
     return Document(

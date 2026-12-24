@@ -1,10 +1,374 @@
 {
-  "4b9dac3b1c26fbec89dc05d31fb2a2a390eac01b459238fa0cc33f4a9142e1f7": "",
-  "5ffe73429191e7e7764838689bd1490c539cd7c5c67a911f34fe5b93ccc97452": "",
-  "d2d92a57a9fe51eb8a6adc1df48a091d37fb876b4b50b9855590c5c70251a924": "",
-  "c2bdf2312fda5ff9fc4f31d30ce6d5b9e113598cc4bf244e019f79cf1ddc245d": "",
-  "2b50945c67ed27b9f347b90149c1d46d1e881a5f50d36a98115d66c925f1e0bd": "",
-  "bf6343fd71c870c882a90bbb33d3b920a5d36933662d5299f462e5a7163ce083": "LIBRARY SERVICE NOTICE\nEXTENDED STUDY HOURS\nMonday - Thursday: 08:00 AM - 10:00 PM\nFriday: 08:00 AM - 08:00 PM\nSaturday: 09:00 AM - 06:00 PM\nQUIET STUDY ZONE\nLocation: Learning Commons, Level 2, North Wing\nGROUP STUDY ROOM BOOKINGS\nReserve through the Student Portal at least 24 hours ahead.\nMaximum booking: 2 hours per group. Bring your student ID.\nCONTACT: library@nut.example | NOTICE ID: LIB-OPS-026",
-  "e5bfb39d53ea669796e82411b8ebcc6830da458af949c38c35b7a59a463aa061": "",
-  "ca1f26de0fa4994d61bfee6436d6a9b9714e8e2fef1091532640c8faa2a1f6d4": ""
+  "5677645cb430af9dc76574fd903cbc7e641417d76e472af958a29c53ebd618cc": {
+    "kind": "none",
+    "text": ""
+  },
+  "bfaee3f02dd76d8f8ae285ee5a792e817a30230d7fc6de4235f1b035fcb0f74c": {
+    "kind": "none",
+    "text": ""
+  },
+  "b33842f3afcb53f8b3d610f820a3e46aac1e6f9bfe9a87dc38c2bc4220e5d943": {
+    "kind": "none",
+    "text": ""
+  },
+  "d019617abc8020b34aeb2338eb70e1d932301bcbb07a20c682a9308184289402": {
+    "kind": "page",
+    "text": "Approval authority: Academic Council | Document owner: Office of Academic Affairs NUT | CONTROLLED SAMPLE PUBLICATION 4"
+  },
+  "9e99070283f05082afc3b81c501bd41f412ed9ffcec4cdd27b952b4eb413b2ae": {
+    "kind": "photo",
+    "text": "University Campus Exterior. This photograph depicts a group of students walking along a paved pathway toward a large modern university building. The foreground features a well-manicured lawn with colorful flowers and green hedges, framed by trees on either side."
+  },
+  "aaa6dfa43a7638837f5a687575de021c6b1f213e782bda735bfca4edb30fae85": {
+    "kind": "none",
+    "text": ""
+  },
+  "ecd3e481a8334abbeb80baa19a30d134e65de3850f0be8987d38e8ed7c73d9b9": {
+    "kind": "none",
+    "text": ""
+  },
+  "91e71b4a3641a4ec34eca64a6a4839d0bbd91ba642434db19518fb0edd629f55": {
+    "kind": "none",
+    "text": ""
+  },
+  "19a2a23fa6bb292811c65103989e2815974a129055b9b00ab55a616a9c2dc1d0": {
+    "kind": "none",
+    "text": ""
+  },
+  "c452e99529e8e2cab2dd6fc872fc4d959fc179b865700c680aab0b68cd748241": {
+    "kind": "none",
+    "text": ""
+  },
+  "bd8bbc8c206578aa2a9d91cba2b0ab8e1348f578d67e9fd64787e6583ee4b9db": {
+    "kind": "none",
+    "text": ""
+  },
+  "3d960ee20aec3aef430e246b58f7e13530363ae22803ff157451a6657c61a362": {
+    "kind": "none",
+    "text": ""
+  },
+  "71b2ee84b189e6a4f45bd1d5b59847a401003beff14a3c6770308d235800c9ab": {
+    "kind": "none",
+    "text": ""
+  },
+  "9f6758e8afbdf15a358c4e72085006a37d3dc9b487facd20fcbee7055f6feed5": {
+    "kind": "none",
+    "text": ""
+  },
+  "d268894e3c3c499be57fa750ed17c2f3474dcf1ec749c69240faacee0eef12ff": {
+    "kind": "none",
+    "text": ""
+  },
+  "2b62741f1bc17df508b3239b518bcaafe332723af830a1bf698d11f2c7a4e73e": {
+    "kind": "none",
+    "text": ""
+  },
+  "e3925751255631b1a2c6efd6b5a83753046fef4c10f62e230c1cb6dafbb33ca1": {
+    "kind": "none",
+    "text": ""
+  },
+  "87d70bf69fb533fc9d37acd28df2c522a7728ab8fda00bc69ab28a8acdc04347": {
+    "kind": "none",
+    "text": ""
+  },
+  "323577589e162dd746da6f005149e3dc2cab8ece74211a69a3a95a16de3f3430": {
+    "kind": "none",
+    "text": ""
+  },
+  "c2a0a16e355d4d7a459b24315be3b74c4471ba593659d82e3fc684345ba22da1": {
+    "kind": "none",
+    "text": ""
+  },
+  "cafa0a0cecf584aebef42d0b6cf9a9890a105b7c38c045c9504c8a07708f1c73": {
+    "kind": "none",
+    "text": ""
+  },
+  "8ecd99691b59bffeac59a6d6acf34a160da80ea955cc3b8629a88f93f81472b6": {
+    "kind": "none",
+    "text": ""
+  },
+  "4d1e5536c3e207f5c481138711d3fdd673c8fd6f899c182f84987a0522ea439b": {
+    "kind": "none",
+    "text": ""
+  },
+  "661eb50fdcee96d41d4b6027c6f16133264e3e1d6dbfa9f528f0bca053f67b24": {
+    "kind": "photo",
+    "text": "Engineering students working on a robotics project. Three university students are gathered around a wooden table in a lab setting, collaborating on the assembly of a small wheeled robot. A 3D printer and a laptop are present on the table among various electronic components and tools."
+  },
+  "64cfd8d42ad2e615240cf58b188acc41c8dcf9abde21dcaeff2bcd6f7d080442": {
+    "kind": "none",
+    "text": ""
+  },
+  "bf930b449799c90c2b3ab15db0bf3452f6c4204bc3c7cac62c918ac58b3fbc1d": {
+    "kind": "none",
+    "text": ""
+  },
+  "ec340ae46ca758b8faedbd646bcb54ca85dc7103f0c9443ee9e6a419c89cc8b6": {
+    "kind": "none",
+    "text": ""
+  },
+  "9fdbbdf6f84fafdc940ca1f1925448c3a355c6a9d5426683cb1a086128e9f976": {
+    "kind": "none",
+    "text": ""
+  },
+  "44de1ac6d2b40c8b78122495b2236529efae808192ae75e623d37cdc0991eb2b": {
+    "kind": "page",
+    "text": "Approval authority: Academic Council | Document owner: Controller of Examinations. NUT | CONTROLLED SAMPLE PUBLICATION. 5"
+  },
+  "83e46a453cf6cd4c806620ea669962b1a09cf324a2b2245d1c72a170ab16f05e": {
+    "kind": "none",
+    "text": ""
+  },
+  "f6865855e234a775d2d952e15e666422cbf3630b4e5bd13798a306e119e91f52": {
+    "kind": "none",
+    "text": ""
+  },
+  "e3bdb9ba2ff16e8f3c934b29ad87118aa37048a6c8b7b8e04e33dcf485140f7a": {
+    "kind": "none",
+    "text": ""
+  },
+  "c21959d9d2299046290dc52c549223d30b6c15f29dfde8c6491514ff666f157e": {
+    "kind": "none",
+    "text": ""
+  },
+  "b65b0c57ebafee3d5752333d312206f506f811e5f110b2f3ed6cc53ce46d5ee4": {
+    "kind": "none",
+    "text": ""
+  },
+  "ac972bbd5b9fd2a00b800928078a58671eb362b341a900171eba126a368b2424": {
+    "kind": "photo",
+    "text": "University examination hall. A large group of students are seated at wooden desks in a tiered lecture hall writing exams. A male instructor is walking down the aisle between the rows of desks."
+  },
+  "e7c790eb9e01cda66a8e464795ed62349b9dc54462a9a74a911ba023cbafd702": {
+    "kind": "none",
+    "text": ""
+  },
+  "f632deea1254f507b272b0da381dcbe04380dc23689c630a86b6080278d286be": {
+    "kind": "none",
+    "text": ""
+  },
+  "5f47c3c1502d40cb4f04481e7e10bb8e203a230b084993a41214d93b6840a7de": {
+    "kind": "none",
+    "text": ""
+  },
+  "df5bee6573482ec40e1c0a99a652ef6649510c9a0995b3fb560a85e35b0c9eb5": {
+    "kind": "none",
+    "text": ""
+  },
+  "a60e7282b4859f6eebd3ae73bbf3a3362f037749b420237574032d3bdb65521a": {
+    "kind": "none",
+    "text": ""
+  },
+  "49c96f3f4b6f32fe964138d5aec521a752ff3c18a7f1f6715d385a3d1d93780a": {
+    "kind": "photo",
+    "text": "University Reception Desk. A male student wearing a backpack stands at a marble reception desk handing documents to a female staff member. The staff member is sitting behind a computer monitor and smiling at the student. In the background, other people are visible at desks in a brightly lit office setting with indoor plants."
+  },
+  "8921adb46fd9fb58fa09372557861f11c84b7b3dd068c3622143276ca220a37d": {
+    "kind": "none",
+    "text": ""
+  },
+  "342b7bd366e12b17ccc83ba87939d6ed881ff3b96e6ee45f2d84cee65e71fb3f": {
+    "kind": "none",
+    "text": ""
+  },
+  "5d2423c64d392ff02daa0fb095ae949da1279270812e041183ae7377615bba94": {
+    "kind": "none",
+    "text": ""
+  },
+  "4a7e8c97f005a7bc71e3f55f41abd65054644400c03166d5c588a092c909eb78": {
+    "kind": "none",
+    "text": ""
+  },
+  "113a5020734a525000cf4154fe2affa921248be555f9a34951224c66d3392bac": {
+    "kind": "none",
+    "text": ""
+  },
+  "93aa4315881337070a2a9d943d6598530154b00d25dc6d496c8ad4454b25f58d": {
+    "kind": "none",
+    "text": ""
+  },
+  "322578cc71e2d89e18cde92d1151fcd8de953887a8afc75be74dfa7eca5b8034": {
+    "kind": "none",
+    "text": ""
+  },
+  "80369f9755db33b03eecb1f3c0b102d759dccea31e6ee858033688da7a99ba7f": {
+    "kind": "none",
+    "text": ""
+  },
+  "6241377b944545800b0f79c85706347212c058509a7bc02d5f30174c165c8729": {
+    "kind": "page",
+    "text": "Approval authority: Finance Committee / Board of Governors | Document owner: Director Finance NUT | CONTROLLED SAMPLE PUBLICATION 4"
+  },
+  "c7e8cdf12319d18f800b85830c8a3cea87bbeb44ae0f22d162ac5c0122b88078": {
+    "kind": "none",
+    "text": ""
+  },
+  "8361fa1c75569b37ad734ef85e5826543a2a2775588359ca46b21a926affbb93": {
+    "kind": "none",
+    "text": ""
+  },
+  "b157df22cfa82710f36260fd98eca64a86d34fdbe5d58c23b25bc6a2717ff943": {
+    "kind": "none",
+    "text": ""
+  },
+  "1e6d9d28072c887437c85f726b44f1164dc2b57d244b211ee24009dc7c8b8ba9": {
+    "kind": "none",
+    "text": ""
+  },
+  "b86892a0f9f61b27070cf4bcec5a2aeb96d5670a10881f1c825ab3d4e6cf836d": {
+    "kind": "none",
+    "text": ""
+  },
+  "3f0711ef1e90a4e03a3a9202e205fdef17cdd0b458394be378bc73830c382ad4": {
+    "kind": "photo",
+    "text": "University fair event in a large indoor atrium. Students are standing at tables with display boards during an academic or recruitment event. The space features multiple levels with balconies and vertical banners in blue, red, and blue colors. Decorations include blue and white balloons near the booths."
+  },
+  "93557ec63d468df44ae363d35853cbfda3162de20afc4374732533cd466547bb": {
+    "kind": "none",
+    "text": ""
+  },
+  "7625ae586922ad57542c01e1b44010e8212c826980d304a147088c5333230071": {
+    "kind": "none",
+    "text": ""
+  },
+  "85a7174c52938134ab8a241af7ee9b559cc4de51685967b819351ce4c1663fdf": {
+    "kind": "none",
+    "text": ""
+  },
+  "5fd72a06b8ddfd8361e2216e28c3fb9fc91876a1101366040f04c9249d3af3d7": {
+    "kind": "none",
+    "text": ""
+  },
+  "391c10a4fae26410e8fd56ff242b8fbdee677b520b2d4ae430c52c617fd97e21": {
+    "kind": "none",
+    "text": ""
+  },
+  "a840f6af8ad2d38a6f9fc221d2603ded7beeab016e1599cf38d9ab2e4fa9fa7c": {
+    "kind": "none",
+    "text": ""
+  },
+  "f8bda842e4bb3abae41301bc6c736dd82cf865856d8280a925a5563b22b8f0d6": {
+    "kind": "none",
+    "text": ""
+  },
+  "018b7c917100551e769fa4235e17ade03ae5a7e3e301f5f9e3c45c5c6a4662f1": {
+    "kind": "none",
+    "text": ""
+  },
+  "e69cb04ade1a985b54bfd2e6d68f0196e48c70e37f50e077dde4f06e3750e0c2": {
+    "kind": "none",
+    "text": ""
+  },
+  "6204dce5e09005eace313f2b7c89116cb0c51ca1b0110afae1a04dca5cb5f748": {
+    "kind": "page",
+    "text": "Approval authority: Academic Council | Document owner: Student Affairs / Academic Affairs. NUT | CONTROLLED SAMPLE PUBLICATION. 4"
+  },
+  "b2d109c90d98481c0ec763cf0ebcacdd1458f1a9f67a2bfa3506e68a136b6e1e": {
+    "kind": "none",
+    "text": ""
+  },
+  "234d5fa67406166e9718110c8d136a08d069c681d5945f72cf3aeba9c7c57e61": {
+    "kind": "none",
+    "text": ""
+  },
+  "dc8e19318a7e2b6e9db961db25822a561cb08a48bc8f72cd2cc211c6d2fa365d": {
+    "kind": "none",
+    "text": ""
+  },
+  "d4c4b09e54f9ce1012831b43de70d39996cfc79dddffda7ef2decedc98b12862": {
+    "kind": "none",
+    "text": ""
+  },
+  "d7731fad2c09d0a4e5305a403d6a420844501e4306c12b300ede48dd41bc3ee6": {
+    "kind": "none",
+    "text": ""
+  },
+  "05882a1b4c2d7282900c50cdf45f92e2f8b624ba7b33b618f20ddc5e37df2a84": {
+    "kind": "none",
+    "text": ""
+  },
+  "0b8996c0312449476d0419c3ce7103a3ea0e839f54feb1f0ad03e90c8c8be6c8": {
+    "kind": "none",
+    "text": ""
+  },
+  "a2b6267738cc6cb1f5e0ad1d2ca359c0554fd895234b3cd7f8a7232584cb5262": {
+    "kind": "table",
+    "text": "Registration process table. STAGE: Course selection, CONTROL: Active student status; curriculum; section availability, EXPECTED SYSTEM OUTCOME: Eligible course options. STAGE: Prerequisite validation, CONTROL: Prior course and minimum grade, EXPECTED SYSTEM OUTCOME: Pass or explain registration block. STAGE: Credit-load validation, CONTROL: Program limits and approved overload rules, EXPECTED SYSTEM OUTCOME: Valid load or approval route. STAGE: Timetable validation, CONTROL: Schedule overlap and section capacity, EXPECTED SYSTEM OUTCOME: Conflict-free proposed timetable. STAGE: Add / drop, CONTROL: Published window and seat availability, EXPECTED SYSTEM OUTCOME: Enrollment change recorded. STAGE: Final confirmation, CONTROL: Student reviews final course list, EXPECTED SYSTEM OUTCOME: Confirmed semester enrollment. Illustrative course planning grid. CODE: CS-101, COURSE TITLE: Programming Fundamentals, CREDITS: 3, PREREQUISITE: None, SAMPLE STATUS: Core. CODE: CS-201, COURSE TITLE: Data Structures, CREDITS: 3, PREREQUISITE: CS-101, SAMPLE STATUS: Core. CODE: CS-301, COURSE TITLE: Operating Systems, CREDITS: 3, PREREQUISITE: CS-201, SAMPLE STATUS: Core. CODE: SE-302, COURSE TITLE: Software Design, CREDITS: 3, PREREQUISITE: CS-201, SAMPLE STATUS: Core. CODE: MTH-210, COURSE TITLE: Discrete Mathematics, CREDITS: 3, PREREQUISITE: MTH-101, SAMPLE STATUS: Core."
+  },
+  "5146e1dc8bf7893cef8529dbfe8e4746b9cd861f2176a92e2e769166be21aefd": {
+    "kind": "none",
+    "text": ""
+  },
+  "472f4a841192e6a7c17ae9e09c73171a7e880d9426aecbb21b6839ab755c8e76": {
+    "kind": "none",
+    "text": ""
+  },
+  "ef4b09c4289bb97c1987c6c4cf7bc181dbe4454029db3330d1818743124a8b84": {
+    "kind": "notice",
+    "text": "Emergency information Emergency information This fictional sample handbook intentionally does not define a real emergency number. Use the current official campus notice."
+  },
+  "0c558b17b9b1c0501baf5bb2dfcf96b614b7214ae4d3659c1f0cf85f4779bea7": {
+    "kind": "none",
+    "text": ""
+  },
+  "2d07b144a17d1b524c01d095a221e5be161afe486df33de8d67ecbc7b02d3fe6": {
+    "kind": "table",
+    "text": "Innovation and Incubation Stages. STAGE: Discover, ACTIVITY: Interview users and define a problem, EXPECTED EVIDENCE: Problem statement and notes. STAGE: Validate, ACTIVITY: Explore needs, alternatives and feasibility, EXPECTED EVIDENCE: Validation summary. STAGE: Prototype, ACTIVITY: Build and test a proof of concept, EXPECTED EVIDENCE: Prototype, demo or test log. STAGE: Mentor, ACTIVITY: Receive faculty or industry feedback, EXPECTED EVIDENCE: Mentor review record. STAGE: Pitch, ACTIVITY: Present solution and business case, EXPECTED EVIDENCE: Pitch deck and evaluation. STAGE: Showcase, ACTIVITY: Demonstrate progress to reviewers, EXPECTED EVIDENCE: Showcase record."
+  },
+  "e3d093a918c361560a90e8cdc21b9c05da9322020a2e8dab21616ada1bed14a2": {
+    "kind": "none",
+    "text": ""
+  },
+  "2586688a52c61dc717efe4e79465f7a79c8b17ad60e75021dde7b8dcd5b321f4": {
+    "kind": "table",
+    "text": "FEE ITEM, SAMPLE AMOUNT (PKR), BILLING BASIS. Tuition, 45,000, Illustrative semester amount. Registration, 3,000, Per semester. Laboratory, 5,000, Where applicable. Student services, 1,500, Per semester. Examination, 2,000, Per semester."
+  },
+  "04c9ab012837dc2b71f504da41036c2c90c58f20b56708d7c3921477ee85de58": {
+    "kind": "none",
+    "text": ""
+  },
+  "64becb5b5516ab94ed913a339875c49c675b0265fff864ec3c81aa5f76d41e14": {
+    "kind": "none",
+    "text": ""
+  },
+  "c3ef52c71473b353237f236de40043ae9106daa51a6741d38dd497f35fc76e2f": {
+    "kind": "none",
+    "text": ""
+  },
+  "f9a397c43e6012ad1883fa7b8ca082a0bc8ab723a50e97e8d8086d212918179e": {
+    "kind": "none",
+    "text": ""
+  },
+  "92c0536b38bf9479ac460f51083169418ff5651e32877abefa5701460344d04b": {
+    "kind": "none",
+    "text": ""
+  },
+  "893e2cb6d4067db0b58a94c72b97275a01e26735ccae6684b8d57f043f96fd06": {
+    "kind": "notice",
+    "text": "LIBRARY SERVICE NOTICE\nNUT | STUDENT AFFAIRS\nLIBRARY SERVICE NOTICE\nEXTENDED STUDY HOURS\nMonday - Thursday: 08:00 AM - 10:00 PM\nFriday: 08:00 AM - 08:00 PM\nSaturday: 09:00 AM - 06:00 PM\nQUIET STUDY ZONE\nLocation: Learning Commons, Level 2, North Wing\nGROUP STUDY ROOM BOOKINGS\nReserve through the Student Portal at least 24 hours ahead.\nMaximum booking: 2 hours per group. Bring your student ID.\nCONTACT: library@nut.example | NOTICE ID: LIB-OPS-026\nSAMPLE PROJECT NOTICE - FICTIONAL UNIVERSITY DATA"
+  },
+  "75a557f804aed5dfdfbc16477521af97d9170b788164d963c9abe38096b29349": {
+    "kind": "diagram",
+    "text": "REQUEST MANAGEMENT WORKFLOW. 01 SUBMIT Student creates. 02 VALIDATE Fields and scope. 03 REVIEW Authorized office. 04 DECIDE Approve / reject. 05 NOTIFY Student receives. 06 AUDIT Decision and cha. REQUEST MANAGEMENT WORKFLOW • SAMPLE PROCESS • AUTHORIZED STAFF MAKE FINAL DECISIONS"
+  },
+  "d0d22264898f18ff9700f7ac41883194253a66168e995280da00f29d402e0b6a": {
+    "kind": "chart",
+    "text": "STUDENT SUCCESS CHECKPOINTS — SAMPLE DATA. The chart displays illustrative index percentages for five categories. Course planning: 82%. Attendance: 91%. Study support: 76%. Assessment readiness: 88%. Requests: 69%. FICTIONAL TRAINING DATA — NOT UNIVERSITY PERFORMANCE."
+  },
+  "0f7dfdd39c24d150d9158d4edabb8e208be36ae191cde75476f8e99ced0bab61": {
+    "kind": "none",
+    "text": ""
+  },
+  "74557333b075a58bf51345349934ce06887e5b1871b3af14be3d0992797bf9a4": {
+    "kind": "none",
+    "text": ""
+  },
+  "b28593949806d7e74bc4c005b03fcd777b4c2e5e40ec437141c132c72fe9dd4f": {
+    "kind": "none",
+    "text": ""
+  },
+  "1617cd510facddf76249ae84239ff0e1448fe9eae3326375ab96c0233433bf13": {
+    "kind": "none",
+    "text": ""
+  }
 }

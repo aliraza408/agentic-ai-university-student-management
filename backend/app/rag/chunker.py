@@ -98,9 +98,18 @@ def _units(lines: list[str]):
         yield " ".join(bullet)
 
 
+def _split(unit: str):
+    words = unit.split()
+    if len(words) <= MAX_WORDS:
+        yield unit
+        return
+    for start in range(0, len(words), MAX_WORDS):
+        yield " ".join(words[start:start + MAX_WORDS])
+
+
 def _pack(units):
     passage, words = [], 0
-    for unit in units:
+    for unit in (part for whole in units for part in _split(whole)):
         size = len(unit.split())
         if passage and words + size > MAX_WORDS:
             yield "\n".join(passage)
@@ -111,35 +120,41 @@ def _pack(units):
         yield "\n".join(passage)
 
 
-def _notice_sections(notice: str):
-    """Splits a notice at its headings (lines in capitals), so each topic is found on its own."""
-    title, heading, lines = "", "", []
-    for line in filter(None, (raw.strip() for raw in notice.splitlines())):
+def _visual_sections(kind: str, content: str):
+    """Names a picture's text by its first line, and splits it at lines in capitals."""
+    first, *rest = [line.strip() for line in content.splitlines() if line.strip()]
+    if not rest and ". " in first:  # a description written as one paragraph
+        first, remainder = first.split(". ", 1)
+        rest = [remainder]
+    title = _heading(first.split("|")[-1].strip())
+    if kind not in ("notice", "form", "table", "page"):
+        # Says that the words are a description, not the document's own text.
+        title = f"{kind.capitalize()}: {title}"
+    heading, lines = "", []
+    for line in rest:
         if line.isupper() and ":" not in line:
-            if not title:
-                title = _heading(line.split("|")[-1].strip())
-                continue
             if lines:
                 yield f"{title}: {heading}" if heading else title, lines
             heading, lines = line.lower(), []
         else:
             lines.append(line)
-    if lines:
-        yield f"{title}: {heading}" if heading else title or "Notice", lines
+    yield f"{title}: {heading}" if heading else title, lines or [first]
 
 
-def chunk_document(document: Document, notices: list[tuple[int, str]] = ()) -> list[Chunk]:
-    """`notices` is the (page, text) read from the document's pictures."""
+def chunk_document(document: Document, visuals: list = ()) -> list[Chunk]:
+    """`visuals` is what was read from pictures, drawings and scanned pages."""
+    sections = [s for s in _sections(document) if s[0] not in _SKIPPED]
+    if not sections:
+        # A layout without the expected headings is split page by page instead.
+        sections = [(f"Page {number}", number, lines)
+                    for number, page in enumerate(document.pages, start=1)
+                    if (lines := [line.strip() for line in page.splitlines()
+                                  if line.strip() and not _NOISE.match(line.strip())])]
+    sections += [(name, visual.page, lines) for visual in visuals
+                 for name, lines in _visual_sections(visual.kind, visual.text)]
     chunks: list[Chunk] = []
-    for section, page, lines in _sections(document):
-        if section in _SKIPPED:
-            continue
+    for section, page, lines in sections:
         for text in _pack(_units(lines)):
             chunks.append(Chunk(document.code, document.title, document.version, document.filename,
                                 section, page, len(chunks), text))
-    for page, notice in notices:
-        for section, lines in _notice_sections(notice):
-            for text in _pack(lines):
-                chunks.append(Chunk(document.code, document.title, document.version, document.filename,
-                                    section, page, len(chunks), text))
     return chunks
