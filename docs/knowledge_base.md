@@ -67,10 +67,9 @@ The cut-off rejects questions that are off the subject. It no longer rejects cam
 
 ## Differences between the documents and the current design
 
-These must be settled before the attendance calculations and request workflows are built.
+These must be settled before the request workflows are built.
 
 | Topic | Policy documents | Current proposal |
 |---|---|---|
-| Excused absence | Not removed from sessions held unless a regulation requires it | Not counted as held |
 | Attendance correction approver | The instructor, otherwise the program coordinator | Assigned teacher or department HOD |
 | Attendance correction deadline | Within five working days of identifying the error | No limit |
