@@ -28,13 +28,14 @@ logger = logging.getLogger(__name__)
 
 PROMPT = (Path(__file__).parents[1] / "prompts" / "records.md").read_text(encoding="utf-8")
 AGENT = "student_records"
-UNSUPPORTED = ("I can show your profile, registered courses, attendance, fees and whether your attendance "
+UNSUPPORTED = ("I can show your profile, registered courses, attendance, fees, payments and whether your attendance "
                "allows you to sit the exams. I cannot help with that here.")
 WHICH_STUDENT = "Include the student's registration number, for example FA25-CS-001."
 
 
 class Choice(BaseModel):
-    intent: Literal["profile", "courses", "attendance", "fees", "exam_eligibility", "unsupported"]
+    intent: Literal["profile", "courses", "attendance", "fees", "payments", "exam_eligibility",
+                    "unsupported"]
     course_code: str | None = Field(None, description="Only if the question names a course code")
     names_another_person: bool = False
 
@@ -185,6 +186,23 @@ def fees(state: RecordsState, runtime: Runtime[Context]) -> dict:
         for v, amount in owing]})
 
 
+def payments(state: RecordsState, runtime: Runtime[Context]) -> dict:
+    context = runtime.context
+    student_id = _whose(context, state)
+    if student_id is None:
+        return _result("payments", WHICH_STUDENT, "unsupported")
+    rows = tools.payments(context.db, context.user, student_id)
+    total = sum((payment.amount for payment, _ in rows), start=0)
+    lines = [f"{payment.payment_date:%d %B %Y}: PKR {payment.amount:,.2f} for {voucher} by "
+             f"{payment.payment_method.replace('_', ' ')}, reference {payment.reference_number}"
+             for payment, voucher in rows]
+    message = (f"Payments recorded, PKR {total:,.2f} in total:\n" + "\n".join(lines)
+               if rows else "No payments are recorded.")
+    return _result("payments", message, data={"total_paid": f"{total:.2f}", "payments": [
+        {"reference_number": p.reference_number, "voucher_number": voucher, "amount": f"{p.amount:.2f}",
+         "payment_date": p.payment_date.isoformat()} for p, voucher in rows]})
+
+
 def unsupported(state: RecordsState) -> dict:
     return _result("unsupported", UNSUPPORTED, "unsupported")
 
@@ -198,7 +216,7 @@ def build_graph():
     graph = StateGraph(RecordsState, context_schema=Context)
     graph.add_node("choose", choose)
     graph.add_edge(START, "choose")
-    handlers = (profile, courses, attendance, fees, exam_eligibility, unsupported, needs_number)
+    handlers = (profile, courses, attendance, fees, payments, exam_eligibility, unsupported, needs_number)
     for handler in handlers:
         graph.add_node(handler.__name__, handler)
         graph.add_edge(handler.__name__, END)

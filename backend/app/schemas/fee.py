@@ -11,3 +11,11 @@ class VoucherOut(BaseModel):
     outstanding_amount: Decimal
     due_date: date
     status: str
+
+
+class PaymentOut(BaseModel):
+    reference_number: str
+    voucher_number: str
+    amount: Decimal
+    payment_method: str
+    payment_date: date

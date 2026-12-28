@@ -22,9 +22,9 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `POST /auth/login` | Anyone |
 | `GET /auth/me` | Any signed-in user |
 | `GET /users`, `POST /users`, `PATCH /users/{id}` | Admin |
-| `GET /students/me`, `/students/me/results`, `/students/me/fees` | Student |
+| `GET /students/me`, `/students/me/results`, `/students/me/fees`, `/students/me/payments` | Student |
 | `GET /students/{id}`, `/students/{id}/results` | That student, HOD of their department, admin |
-| `GET /students/{id}/fees` | That student, finance officer, admin |
+| `GET /students/{id}/fees`, `/students/{id}/payments` | That student, finance officer, admin |
 | `GET /students/me/attendance` | Student |
 | `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
 | `GET /courses/mine` | Teacher |
@@ -36,7 +36,7 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 
 ## Student Records Agent
 
-`POST /agents/student-records/query` with `{"question": "What is my attendance?"}` covers profile, registered courses, attendance, fees and examination eligibility by attendance. Staff name the student by registration number, for example `attendance of FA25-CS-001`. The reply has `status`, `intent`, `message`, `data` and `sources`.
+`POST /agents/student-records/query` with `{"question": "What is my attendance?"}` covers profile, registered courses, attendance, fees, payments made and examination eligibility by attendance. Staff name the student by registration number, for example `attendance of FA25-CS-001`. The reply has `status`, `intent`, `message`, `data` and `sources`.
 
 Gemini receives only the question, to choose what to look up. The records are read through permission-checked services and the message is written by the backend. It changes nothing.
 

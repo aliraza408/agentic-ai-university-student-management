@@ -13,3 +13,10 @@ def vouchers(db: Session, user: CurrentUser, student_id: int):
     if not student_repository.get(db, student_id):
         raise NotFoundError("Student not found")
     return fee_repository.vouchers_with_paid(db, student_id)
+
+
+def payments(db: Session, user: CurrentUser, student_id: int):
+    permissions.require_fee_access(db, user, student_id)
+    if not student_repository.get(db, student_id):
+        raise NotFoundError("Student not found")
+    return fee_repository.payments_for_student(db, student_id)

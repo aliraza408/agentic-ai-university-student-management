@@ -50,7 +50,7 @@ def number_of(api, position):
 
 @pytest.mark.parametrize("intent,expected", [
     ("profile", "FA25-CS-001"), ("courses", "Registered courses of"), ("attendance", "Your attendance"),
-    ("fees", "outstanding"), ("exam_eligibility", "attendance only"),
+    ("fees", "outstanding"), ("payments", "reference PAY-"), ("exam_eligibility", "attendance only"),
 ])
 def test_each_intent_answers_from_the_records(ask, intent, expected):
     response, _ = ask("student01", "question", intent)
@@ -75,7 +75,7 @@ def test_one_course_can_be_asked_for(ask):
     assert "no matching attendance" in body["message"]
 
 
-@pytest.mark.parametrize("intent", ["profile", "courses", "attendance", "fees", "exam_eligibility"])
+@pytest.mark.parametrize("intent", ["profile", "courses", "attendance", "fees", "payments", "exam_eligibility"])
 def test_a_student_cannot_ask_about_another_student(api, ask, intent):
     response, _ = ask("student01", f"Show the records of {number_of(api, 2)}", intent)
     assert response.status_code == 403
@@ -88,7 +88,7 @@ def test_an_unknown_number_is_not_revealed_to_a_student(ask):
 
 @pytest.mark.parametrize("account,intent,expected", [
     ("teacher1", "attendance", 200), ("teacher1", "fees", 403), ("teacher1", "profile", 403),
-    ("finance", "fees", 200), ("finance", "attendance", 403), ("hod.cs", "attendance", 200),
+    ("finance", "fees", 200), ("finance", "payments", 200), ("teacher1", "payments", 403), ("finance", "attendance", 403), ("hod.cs", "attendance", 200),
 ])
 def test_staff_stay_within_their_scope(api, ask, account, intent, expected):
     assert ask(account, f"records of {number_of(api, 1)}", intent)[0].status_code == expected
@@ -120,3 +120,9 @@ def test_eligibility_cites_only_a_policy_that_states_the_threshold(monkeypatch, 
     monkeypatch.setattr(records_tools, "retrieve", lambda question: [
         passage("NUT-ACA-EXE-002", "Eligibility"), passage("NUT-ACA-ATT-001", text)])
     assert len(records_tools.eligibility_policy()) == cited
+
+
+def test_payments_add_up_to_what_was_paid(api, ask):
+    body = ask("student05", "What have I paid?", "payments")[0].json()
+    vouchers = api.client.get("/students/me/fees", headers=api.login("student05")).json()
+    assert float(body["data"]["total_paid"]) == sum(float(v["paid_amount"]) for v in vouchers)

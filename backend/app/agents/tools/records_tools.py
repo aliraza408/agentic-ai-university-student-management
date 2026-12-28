@@ -60,6 +60,10 @@ def fees(db: Session, user: CurrentUser, student_id: int):
     return fee_service.vouchers(db, user, student_id)
 
 
+def payments(db: Session, user: CurrentUser, student_id: int):
+    return fee_service.payments(db, user, student_id)
+
+
 def eligibility_policy() -> list[Source]:
     """The policy passages behind the attendance rule; empty if they cannot be checked."""
     try:

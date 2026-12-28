@@ -35,6 +35,11 @@ def status(api, account, path):
     ("teacher1", 1, "fees", 403),
     ("finance", 1, "fees", 200),
     ("finance", 1, "results", 403),
+    ("student01", 1, "payments", 200),
+    ("student01", 2, "payments", 403),
+    ("finance", 1, "payments", 200),
+    ("hod.cs", 1, "payments", 403),
+    ("teacher1", 1, "payments", 403),
     ("admin", 11, "results", 200),
 ])
 def test_student_records(api, account, number, kind, expected):
