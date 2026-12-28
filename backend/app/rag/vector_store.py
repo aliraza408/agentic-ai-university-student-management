@@ -61,6 +61,15 @@ def nearest(client, name: str, vector: list[float], limit: int) -> list[tuple[Ch
     return [(Chunk(**item.properties), 1 - item.metadata.distance) for item in response.objects]
 
 
+def hybrid(client, name: str, question: str, vector: list[float], alpha: float,
+           limit: int) -> list[tuple[Chunk, float]]:
+    """Passages ranked by meaning and by BM25 keyword match together, best first."""
+    response = client.collections.get(name).query.hybrid(
+        query=question, vector=vector, alpha=alpha, query_properties=["section", "text"],
+        limit=limit, return_metadata=MetadataQuery(score=True))
+    return [(Chunk(**item.properties), item.metadata.score) for item in response.objects]
+
+
 def pictures_on_page(client, name: str, document_code: str, page: int) -> list[Chunk]:
     """What was read from the pictures and charts of one page, in reading order."""
     response = client.collections.get(name).query.fetch_objects(

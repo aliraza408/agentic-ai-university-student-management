@@ -1,6 +1,6 @@
 # Policy knowledge base
 
-Sixteen policy documents in `policy_documents/` are indexed in Weaviate and searched by meaning. All of them are fictional sample data for the "National University of Technology".
+Sixteen policy documents in `policy_documents/` are indexed in Weaviate and searched by meaning and by keyword. All of them are fictional sample data for the "National University of Technology".
 
 ## Pipeline
 
@@ -11,7 +11,7 @@ Sixteen policy documents in `policy_documents/` are indexed in Weaviate and sear
 | Chunk | `chunker.py` | Splits by heading (handbook pages by footer and sub-heading), keeping bullets and table rows whole, at most 120 words |
 | Embed | `embeddings.py` | `sentence-transformers/all-MiniLM-L6-v2`, run locally (downloaded on first use) |
 | Store | `vector_store.py` | Weaviate collection `PolicyChunk`, cosine distance, vectors supplied by the backend |
-| Retrieve | `retriever.py` | Answers only if the best passage scores at least 0.38; then up to 4 passages of at least 0.30, plus what was read from pictures on their pages |
+| Retrieve | `retriever.py` | Hybrid search: meaning and BM25 keyword match weighted equally; 4 passages, plus what was read from pictures on their pages |
 | Answer | `answerer.py` | Gemini writes an answer from those passages only and names the ones it used |
 
 Each passage carries the title, document code, version, section, page and file name, so answers can cite it. The page is where the section starts.
@@ -36,31 +36,33 @@ Ingestion rebuilds the collection, so run it again after any document changes. N
 
 ## Answers
 
-`POST /knowledge/query` returns the answer and the passages it cites. The user is referred to staff when no passage reaches 0.38 (Gemini is not called), when Gemini reports that the passages do not answer the question, or when its answer cites none of them. A failed Gemini call returns 503.
+`POST /knowledge/query` returns the answer and the passages it cites. The user is referred to staff when retrieval finds nothing (Gemini is not called), when Gemini reports that the passages do not answer the question, or when its answer cites none of them. A failed Gemini call returns 503.
 
 Gemini receives the question and the retrieved passages, never student records. Set `GEMINI_API_KEY` and `GEMINI_MODEL` in `.env`. An environment variable of the same name overrides `.env`, so remove any old one.
 
-Checked by hand with `gemini-3.1-flash-lite`: 44 questions, including values found only in posters, notices, a map and charts, were answered correctly or referred to staff as expected, and an instruction planted in a question was not followed. Of 16 further questions not used while tuning, 13 were handled correctly; the other 3 are under Known limits.
+Checked by hand with `gemini-3.1-flash-lite`: 45 questions, including values found only in posters, notices, a map and charts, were answered correctly or referred to staff as expected, and an instruction planted in a question was not followed. Of two further sets of 16 questions, 16 and 14 were handled correctly.
 
-## Retrieval threshold
+## Search and cut-off
 
-Measured on the 41 answerable and 10 unanswerable questions in `tests/integration/test_knowledge.py`:
+Meaning search finds differently worded text; BM25 finds exact words, names and codes. Weaviate combines them (`retrieval_alpha`, 0.5), and a passage's `score` is that combined value. BM25 is given the question without filler words such as "can" and "my".
 
-| Measure | Result |
-|---|---|
-| A retrieved passage comes from an expected policy | 41 of 41 |
-| The best passage comes from an expected policy | 35 of 41 |
-| Lowest score for an answerable question | 0.383 |
-| Highest score for an unanswerable question | 0.354 |
+Passages are returned only if meaning search finds one with similarity of at least 0.28 (`retrieval_min_score`), or one passage holds every word of the question.
 
-The margin around 0.38 is narrow. A question on a covered subject, such as the hostel room rent, passes the threshold even though no passage gives the answer; Gemini then refers the user to staff. Adding documents or changing the model means measuring again.
+Measured with `tests/integration/test_knowledge.py`:
+
+| Weight of meaning search | Policy in the top 4 (41 questions) | Ranks of the passages meaning search alone had missed |
+|---|---|---|
+| 1.0 (meaning only) | 41 | 3rd, 3rd, not found |
+| 0.5 | 41 | 1st, 1st, 2nd |
+
+The cut-off rejects questions that are off the subject. It no longer rejects campus questions that no document answers, such as the staff parking fee: those reach Gemini, which refers the user to staff. Before keyword search the cut-off was 0.38 and refused more of them by itself, at the price of missing facts the documents hold. Adding documents or changing the model means measuring again.
 
 ## Known limits
 
 - Photo and logo descriptions are returned only when the question mentions a photo, picture, image or logo.
 - Readings are Gemini's and can be wrong.
 - A document without headings is split page by page, so its citations name pages, not sections.
-- Short or differently worded questions can miss the passage that holds the answer, and are then referred to staff. Seen with "What time does the IT help desk close on Friday?", "When can I see a counsellor without an appointment?" and "Which block is the Finance counter in?". Combining keyword search with meaning search is the likely remedy.
+- Questions worded unlike the document can still be referred to staff. Seen with "Which form do I use to request installments?" (the list of forms is not among the passages retrieved) and "What is the speed limit on campus?" (the handbook says "Keep to 15 km/h").
 - Automated tests use a stand-in for Gemini, so they do not measure the wording of real answers.
 
 ## Differences between the documents and the current design

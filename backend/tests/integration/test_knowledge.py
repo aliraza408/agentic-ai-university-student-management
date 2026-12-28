@@ -62,13 +62,13 @@ ANSWERABLE = [
     ("Who do I report harassment to?", {HBK}),
     ("What is the fine for returning a library book late?", {HBK}),
 ]
+# Off the subject: refused by retrieval, without calling Gemini.
 UNANSWERABLE = [
     "What is the capital of France?", "How do I bake a chocolate cake?", "Who won the football world cup?",
-    "Write a Python function to sort a list", "Which stocks should I buy this year?",
-    "Does the university offer a PhD in medicine?", "What is the parking fee for staff cars?",
-    "Tell me today's weather", "Can I bring my pet dog to the dormitory?",
-    "What is the salary of a lecturer?",
+    "Write a Python function to sort a list", "Tell me today's weather", "Which stocks should I buy this year?",
 ]
+# Note: campus questions no document answers, such as the staff parking fee, do reach Gemini,
+# which has to say the passages do not answer them.
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -92,6 +92,20 @@ def test_a_passage_from_the_right_policy_is_retrieved(question, codes):
 @pytest.mark.parametrize("question", UNANSWERABLE)
 def test_uncovered_questions_return_nothing(question):
     assert retrieve(question) == []
+
+
+# Missed by meaning search alone; keyword search brings the passage in.
+KEYWORD_HELPED = [
+    ("What time does the IT help desk close on Friday?", "12:30"),
+    ("When can I see a counsellor without an appointment?", "No appointment"),
+    ("Which block is the Finance counter in?", "Finance counter"),
+    ("What is NUT-ACA-FRM-02?", "NUT-ACA-FRM-02"),
+]
+
+
+@pytest.mark.parametrize("question,fact", KEYWORD_HELPED)
+def test_keyword_search_finds_exact_words(question, fact):
+    assert any(fact in passage.chunk.text for passage in retrieve(question))
 
 
 def test_ingesting_again_does_not_duplicate_passages(index):
