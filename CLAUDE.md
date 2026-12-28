@@ -8,7 +8,7 @@ AI-powered University Student Management System. Students and staff use a chat i
 
 ## Current state
 
-The database layer is done: SQLAlchemy models (`backend/app/db/models/`), the Alembic migration, the seed script, their tests and the PostgreSQL service in `docker-compose.yml`. The FastAPI app has JWT login, role checks (`core/permissions.py`), account management and read endpoints for profiles, results, class lists and fees (`docs/api.md`). Every new data access goes through a permission check in a service, with a test in `tests/security/`. Policy ingestion, search and cited Gemini answers work (`backend/app/rag/`, `core/llm.py`, `docs/knowledge_base.md`); tests replace Gemini with a stand-in. Attendance, requests, chat, agents, frontend and Dockerfiles are still empty.
+The database layer is done: SQLAlchemy models (`backend/app/db/models/`), the Alembic migration, the seed script, their tests and the PostgreSQL service in `docker-compose.yml`. The FastAPI app has JWT login, role checks (`core/permissions.py`), account management and read endpoints for profiles, results, attendance, class lists and fees (`docs/api.md`). The Student Records Agent (LangGraph, `backend/app/agents/`) answers from those services; Gemini only chooses the lookup and sees only the question, and Python writes the reply. Every new data access goes through a permission check in a service, with a test in `tests/security/`. Policy ingestion, search and cited Gemini answers work (`backend/app/rag/`, `core/llm.py`, `docs/knowledge_base.md`); tests replace Gemini with a stand-in. Attendance updates, requests, chat, the other agents, frontend and Dockerfiles are still empty.
 
 ## Commands
 

@@ -24,6 +24,15 @@ def is_assigned(db: Session, user_id: int, course_id: int) -> bool:
     return bool(assigned_semester_ids(db, user_id, course_id))
 
 
+def assignments_for_student(db: Session, user_id: int, student_id: int) -> set[tuple[int, int]]:
+    """The (course, semester) pairs this teacher teaches that the student is enrolled in."""
+    query = (_assignments(user_id)
+             .join(m.Enrollment, (m.Enrollment.course_id == m.TeacherCourse.course_id)
+                   & (m.Enrollment.semester_id == m.TeacherCourse.semester_id))
+             .where(m.Enrollment.student_id == student_id, m.Enrollment.status != "withdrawn"))
+    return {(row.course_id, row.semester_id) for row in db.scalars(query)}
+
+
 def assigned_courses(db: Session, user_id: int) -> list[tuple[m.Course, str]]:
     query = (select(m.Course, m.Semester.name)
              .join(m.TeacherCourse, m.TeacherCourse.course_id == m.Course.id)

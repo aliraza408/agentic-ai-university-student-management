@@ -10,3 +10,4 @@ pypdfium2>=5.0
 sentence-transformers>=5.0
 weaviate-client>=4.10
 langchain-google-genai>=4.0
+langgraph>=1.0

@@ -45,6 +45,10 @@ The Gemini model returns a structured intent. Code validates it against this fix
 
 Each step returns a validated object with: `status`, `agent`, `intent`, `data`, `message`, `sources`, `requires_human_review`.
 
+### Student Records Agent
+
+A small graph of its own: `choose` (Gemini picks the intent from the question alone), then one node per intent, which reads through a tool and writes the reply in Python. Intents: profile, courses, attendance, fees, exam eligibility, unsupported. Eligibility covers attendance only and cites the attendance and examination policies.
+
 ### State
 
 `messages`, `intent`, `pending_steps`, `step_results`, `final_response`, `request_id`, `error`.

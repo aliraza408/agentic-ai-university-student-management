@@ -1,0 +1,11 @@
+"""Questions answered by the agents."""
+
+from sqlalchemy.orm import Session
+
+from app.agents.contracts import AgentResult
+from app.agents.nodes import records
+from app.core.permissions import CurrentUser
+
+
+def ask_records_agent(db: Session, user: CurrentUser, question: str) -> AgentResult:
+    return records.run(db, user, question)

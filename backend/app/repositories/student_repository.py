@@ -18,6 +18,10 @@ def get_by_user_id(db: Session, user_id: int) -> m.Student | None:
     return db.scalar(select(m.Student).where(m.Student.user_id == user_id))
 
 
+def get_by_registration(db: Session, registration_number: str) -> m.Student | None:
+    return db.scalar(select(m.Student).where(m.Student.registration_number == registration_number))
+
+
 def get_named(db: Session, student_id: int) -> tuple[m.Student, str] | None:
     return db.execute(_with_names().where(m.Student.id == student_id)).first()
 

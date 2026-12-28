@@ -27,6 +27,7 @@ class Settings(BaseSettings):
     policy_documents_dir: str = str(Path(__file__).resolve().parents[3] / "policy_documents")
     # Passages scoring below this cosine similarity are not returned. See docs/knowledge_base.md.
     # Meaning-search similarity the best passage needs before Gemini is asked.
+    attendance_minimum_percent: int = 75  # Attendance Policy, NUT-ACA-ATT-001
     retrieval_min_score: float = 0.28
     # Weight of meaning search against BM25 keyword search: 1 is meaning only.
     retrieval_alpha: float = 0.5

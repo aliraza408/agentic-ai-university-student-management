@@ -25,11 +25,22 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `GET /students/me`, `/students/me/results`, `/students/me/fees` | Student |
 | `GET /students/{id}`, `/students/{id}/results` | That student, HOD of their department, admin |
 | `GET /students/{id}/fees` | That student, finance officer, admin |
+| `GET /students/me/attendance` | Student |
+| `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
 | `GET /courses/mine` | Teacher |
 | `GET /courses/{id}/students` | Assigned teacher, HOD of the course's department, admin |
 | `GET /departments/{id}/students` | HOD of that department, admin |
 | `POST /knowledge/query` (cited answer), `POST /knowledge/search` (passages only) | Any signed-in user |
 | `POST /knowledge/ingest` | Admin |
+| `POST /agents/student-records/query` | Any signed-in user, within the same rules as the record endpoints |
+
+## Student Records Agent
+
+`POST /agents/student-records/query` with `{"question": "What is my attendance?"}` covers profile, registered courses, attendance, fees and examination eligibility by attendance. Staff name the student by registration number, for example `attendance of FA25-CS-001`. The reply has `status`, `intent`, `message`, `data` and `sources`.
+
+Gemini receives only the question, to choose what to look up. The records are read through permission-checked services and the message is written by the backend. It changes nothing.
+
+This endpoint lets the agent be tried on its own; chat will reach it through the Supervisor.
 
 ## Errors
 

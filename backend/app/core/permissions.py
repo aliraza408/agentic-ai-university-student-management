@@ -43,6 +43,24 @@ def require_academic_access(db: Session, user: CurrentUser, student_id: int) -> 
     raise PermissionDenied()
 
 
+def attendance_scope(db: Session, user: CurrentUser, student_id: int) -> set[tuple[int, int]] | None:
+    """Which (course, semester) attendance the user may see; None means all of the student's.
+
+    The student, the HOD of their department and an admin see all. A teacher sees only
+    the courses they are assigned to, in the semester they teach them.
+    """
+    if user.role == "admin" or _is_student(db, user, student_id):
+        return None
+    student = student_repository.get(db, student_id)
+    if student and _heads_department(db, user, student.department_id):
+        return None
+    if student and user.role == "teacher":
+        taught = academic_repository.assignments_for_student(db, user.id, student_id)
+        if taught:
+            return taught
+    raise PermissionDenied()
+
+
 def require_fee_access(db: Session, user: CurrentUser, student_id: int) -> None:
     """Fee records: the student, the finance officer, or an admin."""
     if user.role in ("admin", "finance_officer") or _is_student(db, user, student_id):
