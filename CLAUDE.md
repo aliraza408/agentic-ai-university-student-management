@@ -48,7 +48,7 @@ Read these before changing the related area, and update them when the design cha
 - `docs/architecture.md`: requirements, architecture, roles, business rules
 - `docs/agent_workflow.md`: chat graph and approval graph
 - `docs/database_erd.md`: 17-table schema and request types
-- `docs/knowledge_base.md`: ingestion, retrieval threshold and open differences with the policy documents
+- `docs/knowledge_base.md`: ingestion and retrieval threshold
 
 ## Architecture rules
 

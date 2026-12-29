@@ -286,5 +286,13 @@
   "4b02f941f24ddbc39a579470a67306372f456d8962d2b44941c69aac8828aaea": {
     "kind": "diagram",
     "text": "Chart: Leave request workflow. Step 1: Student submits request. Step 2: Department checks course and dates. Step 3: Reviewer decides or asks for more. Step 4: SIS annotates leave. Step 5: Student and instructor informed. Connections: Arrows point from step 1 to 2, 2 to 3, 3 to 4, and 4 to 5."
+  },
+  "0c2d398bf8cc2775a46631981d14ee5608783caedcb3bd840ce19bac6c1a6314": {
+    "kind": "none",
+    "text": ""
+  },
+  "516938fe2cc1eeadf79960fd878f3261ab02a505a9510a64a3251973472652f4": {
+    "kind": "chart",
+    "text": "Chart: Attendance bands. The X axis represents Attendance (%). The scale points are 0, 65, 75, 100. The bar is divided into three segments: a red segment from 0 to 65 labeled Refer (<65%), a yellow segment from 65 to 75 labeled Advisory (65–74.99%), and a green segment from 75 to 100 labeled Meets (75%+)."
   }
 }
