@@ -32,7 +32,7 @@ From `backend/`:
 .venv/Scripts/python -m scripts.ingest_documents
 ```
 
-Ingestion rebuilds the collection, so run it again after any document changes. New pictures and pages are sent to Gemini once, and the results are saved in `policy_documents/image_text.json`. A new document makes one request for each drawn page and picture, so it can take several minutes. Check new readings against the document.
+Ingestion rebuilds the collection, so run it again after any document changes. New pictures and pages are sent to Gemini once, and the results are saved in `backend/data/image_text.json`. A new document makes one request for each drawn page and picture, so it can take several minutes. Check new readings against the document.
 
 ## Answers
 

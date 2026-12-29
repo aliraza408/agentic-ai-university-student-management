@@ -17,7 +17,7 @@ def ingest() -> dict[str, int]:
     documents = load_documents(directory)
     if not documents:
         raise FileNotFoundError(f"No PDF files in {settings.policy_documents_dir}")
-    visuals = read_visuals(documents, directory)
+    visuals = read_visuals(documents, directory, Path(settings.picture_readings_file))
     chunked = {document.filename: chunk_document(document, visuals.get(document.filename, []))
                for document in documents}
     empty = [name for name, chunks in chunked.items() if not chunks]

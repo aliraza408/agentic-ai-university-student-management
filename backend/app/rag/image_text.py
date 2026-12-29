@@ -1,7 +1,7 @@
 """Turns what a PDF shows, but does not hold as text, into searchable text.
 
 Three things are read with Gemini: every embedded picture, diagrams and charts
-drawn into a page, and scanned pages. Each result is saved beside the documents,
+drawn into a page, and scanned pages. Each result is saved in the readings file,
 so later ingestion and the tests need no LLM call.
 """
 
@@ -25,7 +25,6 @@ from app.rag.loader import Document
 
 logger = logging.getLogger(__name__)
 
-CACHE_NAME = "image_text.json"
 # A page with fewer words of real text than this is treated as a scan.
 SCANNED_PAGE_WORDS = 20
 WAIT_SECONDS = (5, 20, 60)
@@ -101,9 +100,9 @@ def _key(content: bytes, instructions: str) -> str:
     return hashlib.sha256(instructions.encode() + content).hexdigest()
 
 
-def read_visuals(documents: list[Document], directory: Path) -> dict[str, list[Visual]]:
+def read_visuals(documents: list[Document], directory: Path,
+                 cache_file: Path) -> dict[str, list[Visual]]:
     """For each file, what its pictures, drawings and scanned pages say."""
-    cache_file = directory / CACHE_NAME
     cache = json.loads(cache_file.read_text(encoding="utf-8")) if cache_file.exists() else {}
 
     def read(key: str, instructions: str, png) -> dict:
@@ -112,6 +111,7 @@ def read_visuals(documents: list[Document], directory: Path) -> dict[str, list[V
             reading = _ask(instructions, picture) if picture else Reading(kind="none", text="")
             cache[key] = {"kind": reading.kind, "text": reading.text.strip()}
             # Saved after each reading, so a failure does not repeat finished calls.
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
             cache_file.write_text(json.dumps(cache, indent=2, ensure_ascii=False) + "\n",
                                   encoding="utf-8")
         return cache[key]

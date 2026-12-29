@@ -41,6 +41,7 @@ A simulated university services platform. Students and staff use a chat interfac
 backend/            FastAPI, agents, RAG, database, tests
 frontend/           Streamlit app
 policy_documents/   Source files for the knowledge base
+backend/data/       Saved readings of the pictures in those documents
 docs/               Design documents
 ```
 

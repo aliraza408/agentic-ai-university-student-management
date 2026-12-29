@@ -43,7 +43,7 @@ def text(words: int) -> bytes:
 
 
 def read(directory):
-    return image_text.read_visuals(load_documents(directory), directory)
+    return image_text.read_visuals(load_documents(directory), directory, directory / "readings.json")
 
 
 def test_a_scanned_page_is_read_whole(tmp_path, asked):

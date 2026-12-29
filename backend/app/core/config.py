@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     weaviate_api_key: str = ""
     weaviate_collection: str = "PolicyChunk"
     policy_documents_dir: str = str(Path(__file__).resolve().parents[3] / "policy_documents")
+    # What Gemini read from the pictures in those documents, so each is read only once.
+    picture_readings_file: str = str(Path(__file__).resolve().parents[2] / "data" / "image_text.json")
     # Passages scoring below this cosine similarity are not returned. See docs/knowledge_base.md.
     # Meaning-search similarity the best passage needs before Gemini is asked.
     attendance_minimum_percent: int = 75  # Attendance Policy, NUT-ACA-ATT-001
