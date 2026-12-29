@@ -2,7 +2,7 @@
 
 A simulated university services platform. Students and staff use a chat interface; a LangGraph Supervisor coordinates specialist agents that read university records and policy documents, and submit selected requests for human review.
 
-> **Status:** the database, sample data, login, role permissions, cited policy answers, attendance and the Student Records Agent are ready. Requests, the other agents, chat and the frontend are not written yet.
+> **Status:** the database, sample data, login, role permissions, cited policy answers, attendance, the Student Records Agent and the Academic Agent are ready. Requests, the Supervisor, chat and the frontend are not written yet.
 
 ## Features (planned)
 

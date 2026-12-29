@@ -1,6 +1,6 @@
 """Queries for courses, teaching assignments and results."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import models as m
@@ -52,3 +52,19 @@ def results_for_student(db: Session, student_id: int):
              .where(m.Enrollment.student_id == student_id)
              .order_by(m.Semester.start_date, m.Course.course_code))
     return list(db.execute(query))
+
+
+def get_course_by_code(db: Session, course_code: str) -> m.Course | None:
+    return db.scalar(select(m.Course).where(func.upper(m.Course.course_code) == course_code.upper()))
+
+
+def courses_by_id(db: Session, course_ids: list[int]) -> list[m.Course]:
+    query = select(m.Course).where(m.Course.id.in_(course_ids)).order_by(m.Course.course_code)
+    return list(db.scalars(query))
+
+
+def has_approved_exception(db: Session, student_id: int, course_id: int) -> bool:
+    query = select(m.Request.id).where(
+        m.Request.student_id == student_id, m.Request.course_id == course_id,
+        m.Request.request_type == "prerequisite_exception", m.Request.status == "approved")
+    return db.scalar(query.limit(1)) is not None

@@ -2,6 +2,7 @@
 
 import pytest
 
+from app.agents import common
 from app.agents.nodes import records
 from app.agents.tools import records_tools
 from app.db import models as m
@@ -27,7 +28,7 @@ class Chooses:
         self.sent.append(messages)
         if self.schema is records.Choice:
             return self.choice
-        return records.Reply(opening=messages[1][1], passages_used=[1])
+        return common.Reply(opening=messages[1][1], passages_used=[1])
 
 
 @pytest.fixture
@@ -38,7 +39,7 @@ def ask(api, monkeypatch):
 
     def run(account, question, intent, **values):
         model = Chooses(intent, **values)
-        monkeypatch.setattr(records, "get_llm", model)
+        monkeypatch.setattr(common, "get_llm", model)
         response = api.client.post("/agents/student-records/query", headers=api.login(account),
                                    json={"question": question})
         return response, model
@@ -77,7 +78,7 @@ def test_no_records_reach_the_model_when_access_is_refused(api, ask):
 
 
 def test_a_failed_answer_is_an_error_not_a_made_up_reply(ask, monkeypatch):
-    monkeypatch.setattr(records, "Reply", lambda **values: None)
+    monkeypatch.setattr(common, "Reply", lambda **values: None)
     assert ask("student01", "my attendance", "attendance")[0].status_code == 503
 
 

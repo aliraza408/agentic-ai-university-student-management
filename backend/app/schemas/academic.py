@@ -20,3 +20,29 @@ class ResultOut(BaseModel):
     total_marks: Decimal | None
     grade: str | None
     grade_points: Decimal | None
+
+
+class SemesterGpaOut(BaseModel):
+    semester: str
+    gpa: Decimal
+
+
+class GpaOut(BaseModel):
+    semesters: list[SemesterGpaOut]
+    cgpa: Decimal | None
+    credit_hours: int
+
+
+class PrerequisiteOut(BaseModel):
+    course_code: str
+    course_name: str
+    passed: bool
+
+
+class PrerequisiteCheckOut(BaseModel):
+    course_code: str
+    course_name: str
+    required: list[PrerequisiteOut]
+    approved_exception: bool
+    met: bool
+    enrollment: str | None

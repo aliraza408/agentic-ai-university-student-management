@@ -22,8 +22,8 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `POST /auth/login` | Anyone |
 | `GET /auth/me` | Any signed-in user |
 | `GET /users`, `POST /users`, `PATCH /users/{id}` | Admin |
-| `GET /students/me`, `/students/me/results`, `/students/me/fees`, `/students/me/payments` | Student |
-| `GET /students/{id}`, `/students/{id}/results` | That student, HOD of their department, admin |
+| `GET /students/me`, `/students/me/results`, `/students/me/fees`, `/students/me/payments`, `/students/me/gpa`, `/students/me/prerequisites/{course_code}` | Student |
+| `GET /students/{id}`, `/students/{id}/results`, `/students/{id}/gpa`, `/students/{id}/prerequisites/{course_code}` | That student, HOD of their department, admin |
 | `GET /students/{id}/fees`, `/students/{id}/payments` | That student, finance officer, admin |
 | `GET /students/me/attendance` | Student |
 | `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
@@ -32,7 +32,7 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `GET /departments/{id}/students` | HOD of that department, admin |
 | `POST /knowledge/query` (cited answer), `POST /knowledge/search` (passages only) | Any signed-in user |
 | `POST /knowledge/ingest` | Admin |
-| `POST /agents/student-records/query` | Any signed-in user, within the same rules as the record endpoints |
+| `POST /agents/student-records/query`, `POST /agents/academic/query` | Any signed-in user, within the same rules as the record endpoints |
 
 ## Student Records Agent
 
@@ -41,6 +41,10 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 Gemini first receives only the question, to choose what to look up. The records are read through permission-checked services, and figures are calculated by the backend. Gemini then receives the question, those records and the related policy passages, and writes the message. The records therefore leave the server, which is acceptable for this simulated data; real student data would need the university's approval. The written message is not checked against the figures; `data` holds the calculated values. It changes nothing.
 
 This endpoint lets the agent be tried on its own; chat will reach it through the Supervisor.
+
+## Academic Agent
+
+`POST /agents/academic/query` with `{"question": "What is my CGPA?"}` covers registered courses, results, GPA and CGPA, and whether a course's prerequisites are met. It works like the Student Records Agent: the figures are calculated by the backend and Gemini writes the reply from them. It changes nothing.
 
 ## Errors
 

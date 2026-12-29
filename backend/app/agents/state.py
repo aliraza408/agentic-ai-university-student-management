@@ -6,7 +6,7 @@ from app.agents.contracts import AgentResult
 from app.rag.chunker import Chunk
 
 
-class RecordsState(TypedDict, total=False):
+class AgentState(TypedDict, total=False):
     question: str
     intent: str
     course_code: str | None

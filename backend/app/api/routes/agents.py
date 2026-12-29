@@ -13,3 +13,8 @@ router = APIRouter(prefix="/agents", tags=["agents"])
 @router.post("/student-records/query", response_model=AgentResult)
 def ask_student_records(body: AgentQuestion, user: AuthUser, db: DbSession):
     return chat_service.ask_records_agent(db, user, body.question)
+
+
+@router.post("/academic/query", response_model=AgentResult)
+def ask_academic(body: AgentQuestion, user: AuthUser, db: DbSession):
+    return chat_service.ask_academic_agent(db, user, body.question)

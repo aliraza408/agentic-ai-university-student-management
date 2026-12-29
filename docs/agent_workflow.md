@@ -49,6 +49,12 @@ Each step returns a validated object with: `status`, `agent`, `intent`, `data`, 
 
 A small graph of its own: `choose` (Gemini picks the intent from the question alone), then one node per intent, which reads through a tool, checks permission and calculates the figures, then `write`, where Gemini words the reply from those records and the related policy passages, following `agents/prompts/records_answer.md`. Intents: profile, courses, attendance, fees, payments, exam eligibility, unsupported. Eligibility covers attendance only and cites the attendance and examination policies.
 
+### Academic Agent
+
+The same shape of graph. Intents: courses, results, GPA, prerequisite, unsupported. GPA, CGPA and the prerequisite decision are calculated in Python. Sample tables and the probation policy are not passed to the writer.
+
+Both agents are built from `agents/common.py`.
+
 ### State
 
 `messages`, `intent`, `pending_steps`, `step_results`, `final_response`, `request_id`, `error`.
