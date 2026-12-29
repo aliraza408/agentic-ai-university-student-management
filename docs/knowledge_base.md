@@ -65,11 +65,11 @@ The cut-off rejects questions that are off the subject. It no longer rejects cam
 - Questions worded unlike the document can still be referred to staff. Seen with "Which form do I use to request installments?" (the list of forms is not among the passages retrieved) and "What is the speed limit on campus?" (the handbook says "Keep to 15 km/h").
 - Automated tests use a stand-in for Gemini, so they do not measure the wording of real answers.
 
-## Differences between the documents and the current design
+## Differences between the documents and the approved design
 
-These must be settled before the request workflows are built.
+Settled for attendance correction; policy answers still quote the documents.
 
-| Topic | Policy documents | Current proposal |
+| Topic | Policy documents | Approved design |
 |---|---|---|
-| Attendance correction approver | The instructor, otherwise the program coordinator | Assigned teacher or department HOD |
-| Attendance correction deadline | Within five working days of identifying the error | No limit |
+| Attendance correction approver | The instructor, otherwise the program coordinator | Assigned teacher or department HOD (there is no program coordinator role) |
+| Attendance correction deadline | Within five working days of identifying the error, unless the course publishes a different period | Within five working days of the date the attendance was marked |

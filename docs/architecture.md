@@ -75,7 +75,7 @@ Identity always comes from the verified JWT, never from chat text.
 
 ## 4. Business rules
 
-Neither source document defines these. The grade scale, the excused-absence rule and the three GPA and prerequisite rules are approved. The scale follows the Grading Policy (NUT-ACA-GRD-007) and the absence rule the Attendance Policy (NUT-ACA-ATT-001); the Grading Policy leaves repeats and gaps to approved rules. The other rules are still proposals.
+Neither source document defines these. The grade scale, the excused-absence rule the three GPA and prerequisite rules and the two attendance correction rules are approved. The scale follows the Grading Policy (NUT-ACA-GRD-007) and the absence rule the Attendance Policy (NUT-ACA-ATT-001); the Grading Policy leaves repeats and gaps to approved rules. The other rules are still proposals.
 
 | Rule | Proposal |
 |---|---|
@@ -86,6 +86,7 @@ Neither source document defines these. The grade scale, the excused-absence rule
 | GPA rounding | Two decimals, halves rounded up. A failed course counts with zero points |
 | Attendance | 75% per course. Excused classes stay in the classes held, do not count as attended and are shown separately |
 | Installments | Up to 3, requested before the due date |
+| Attendance correction deadline | Five working days (Monday to Friday) counted from the date the attendance was marked |
 | Approvers | Attendance: assigned teacher or department HOD. Installment: finance officer. Prerequisite: HOD of the course's department |
 | Retrieval threshold | Tuned on answerable and unanswerable test questions |
 
