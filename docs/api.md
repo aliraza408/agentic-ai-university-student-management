@@ -38,7 +38,7 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 
 `POST /agents/student-records/query` with `{"question": "What is my attendance?"}` covers profile, registered courses, attendance, fees, payments made and examination eligibility by attendance. Staff name the student by registration number, for example `attendance of FA25-CS-001`. The reply has `status`, `intent`, `message`, `data` and `sources`.
 
-Gemini receives only the question, to choose what to look up. The records are read through permission-checked services and the message is written by the backend. It changes nothing.
+Gemini first receives only the question, to choose what to look up. The records are read through permission-checked services, and figures are calculated by the backend. Gemini then receives the question, those records and the related policy passages, and writes the message. The records therefore leave the server, which is acceptable for this simulated data; real student data would need the university's approval. The written message is not checked against the figures; `data` holds the calculated values. It changes nothing.
 
 This endpoint lets the agent be tried on its own; chat will reach it through the Supervisor.
 

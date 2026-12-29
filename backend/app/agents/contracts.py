@@ -16,7 +16,7 @@ class AgentResult(BaseModel):
     status: Literal["ok", "partial", "unsupported"]
     agent: str
     intent: str
-    message: str  # written by Python from the records, never by the model
+    message: str
     data: dict[str, Any] = {}
     sources: list[Source] = []
     requires_human_review: bool = False

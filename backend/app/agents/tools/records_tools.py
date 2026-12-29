@@ -4,10 +4,10 @@ import re
 
 from sqlalchemy.orm import Session
 
-from app.agents.contracts import Source
 from app.core.config import get_settings
 from app.core.exceptions import NotFoundError, PermissionDenied, ServiceUnavailable
 from app.core.permissions import CurrentUser
+from app.rag.chunker import Chunk
 from app.rag.retriever import retrieve
 from app.repositories import student_repository
 from app.services import academic_service, attendance_service, fee_service
@@ -64,7 +64,15 @@ def payments(db: Session, user: CurrentUser, student_id: int):
     return fee_service.payments(db, user, student_id)
 
 
-def eligibility_policy() -> list[Source]:
+def related_policy(question: str) -> list[Chunk]:
+    """Passages that may help explain the answer; none if search is unavailable."""
+    try:
+        return [passage.chunk for passage in retrieve(question)][:3]
+    except ServiceUnavailable:
+        return []
+
+
+def eligibility_policy() -> list[Chunk]:
     """The policy passages behind the attendance rule; empty if they cannot be checked."""
     try:
         passages = [passage for question in _ELIGIBILITY_QUESTIONS for passage in retrieve(question)]
@@ -80,6 +88,5 @@ def eligibility_policy() -> list[Source]:
     found = {}
     for chunk in [*stated, *(p.chunk for p in passages)]:
         if chunk.document_code in _ELIGIBILITY_POLICIES:
-            found.setdefault(chunk.document_code, Source(
-                title=chunk.title, document_code=chunk.document_code, section=chunk.section, page=chunk.page))
+            found.setdefault(chunk.document_code, chunk)
     return list(found.values())

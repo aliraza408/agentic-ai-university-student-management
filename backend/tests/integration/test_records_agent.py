@@ -2,7 +2,6 @@
 
 import pytest
 
-from app.agents.contracts import Source
 from app.agents.nodes import records
 from app.agents.tools import records_tools
 from app.db import models as m
@@ -11,7 +10,7 @@ from app.rag.retriever import Passage
 
 
 class Chooses:
-    """Plays Gemini: returns a fixed choice and records what it was sent."""
+    """Plays Gemini: returns a fixed choice, then repeats the records as its answer."""
 
     def __init__(self, intent, **values):
         self.choice = records.Choice(intent=intent, **values)
@@ -21,17 +20,21 @@ class Chooses:
         return self
 
     def with_structured_output(self, schema):
+        self.schema = schema
         return self
 
     def invoke(self, messages):
         self.sent.append(messages)
-        return self.choice
+        if self.schema is records.Choice:
+            return self.choice
+        return records.Reply(opening=messages[1][1], passages_used=[1])
 
 
 @pytest.fixture
 def ask(api, monkeypatch):
-    policy = [Source(title="Attendance Policy", document_code="NUT-ACA-ATT-001", section="Minimum", page=1)]
+    policy = [Chunk("NUT-ACA-ATT-001", "Attendance Policy", "1.0", "a.pdf", "Minimum", 1, 0, "The minimum is 75%.")]
     monkeypatch.setattr(records_tools, "eligibility_policy", lambda: policy)
+    monkeypatch.setattr(records_tools, "related_policy", lambda question: policy)
 
     def run(account, question, intent, **values):
         model = Chooses(intent, **values)
@@ -49,8 +52,8 @@ def number_of(api, position):
 
 
 @pytest.mark.parametrize("intent,expected", [
-    ("profile", "FA25-CS-001"), ("courses", "Registered courses of"), ("attendance", "Your attendance"),
-    ("fees", "outstanding"), ("payments", "reference PAY-"), ("exam_eligibility", "attendance only"),
+    ("profile", "FA25-CS-001"), ("courses", "Registered course:"), ("attendance", "classes held"),
+    ("fees", "outstanding"), ("payments", "reference PAY-"), ("exam_eligibility", "Only attendance was checked"),
 ])
 def test_each_intent_answers_from_the_records(ask, intent, expected):
     response, _ = ask("student01", "question", intent)
@@ -59,20 +62,34 @@ def test_each_intent_answers_from_the_records(ask, intent, expected):
     assert expected.lower() in body["message"].lower()
 
 
-def test_the_model_sees_the_question_and_nothing_else(ask):
-    _, model = ask("student01", "What is my attendance?", "attendance")
-    assert model.sent == [[("system", records.PROMPT), ("human", "What is my attendance?")]]
+def test_the_writer_gets_the_instructions_records_and_policy(ask):
+    response, model = ask("student01", "What is my attendance?", "attendance")
+    choosing, writing = model.sent
+    assert choosing == [("system", records.PROMPT), ("human", "What is my attendance?")]
+    assert writing[0] == ("system", records.ANSWER_PROMPT)
+    assert "classes held" in writing[1][1] and "The minimum is 75%." in writing[1][1]
+    assert response.json()["sources"][0]["document_code"] == "NUT-ACA-ATT-001"
+
+
+def test_no_records_reach_the_model_when_access_is_refused(api, ask):
+    response, model = ask("student01", f"Show the records of {number_of(api, 2)}", "attendance")
+    assert response.status_code == 403 and len(model.sent) == 1
+
+
+def test_a_failed_answer_is_an_error_not_a_made_up_reply(ask, monkeypatch):
+    monkeypatch.setattr(records, "Reply", lambda **values: None)
+    assert ask("student01", "my attendance", "attendance")[0].status_code == 503
 
 
 def test_low_attendance_is_reported_below_the_minimum(ask):
     # Sample student 2 is seeded below the threshold in one course.
     body = ask("student02", "Can I sit my exams?", "exam_eligibility")[0].json()
-    assert "below the 75% minimum" in body["message"] and body["sources"]
+    assert "is below the 75% minimum" in body["message"] and body["sources"]
 
 
 def test_one_course_can_be_asked_for(ask):
     body = ask("student01", "attendance in my course", "attendance", course_code="CS-999")[0].json()
-    assert "no matching attendance" in body["message"]
+    assert "No registered course matches" in body["message"]
 
 
 @pytest.mark.parametrize("intent", ["profile", "courses", "attendance", "fees", "payments", "exam_eligibility"])

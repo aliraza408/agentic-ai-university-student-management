@@ -47,7 +47,7 @@ Each step returns a validated object with: `status`, `agent`, `intent`, `data`, 
 
 ### Student Records Agent
 
-A small graph of its own: `choose` (Gemini picks the intent from the question alone), then one node per intent, which reads through a tool and writes the reply in Python. Intents: profile, courses, attendance, fees, payments, exam eligibility, unsupported. Eligibility covers attendance only and cites the attendance and examination policies.
+A small graph of its own: `choose` (Gemini picks the intent from the question alone), then one node per intent, which reads through a tool, checks permission and calculates the figures, then `write`, where Gemini words the reply from those records and the related policy passages, following `agents/prompts/records_answer.md`. Intents: profile, courses, attendance, fees, payments, exam eligibility, unsupported. Eligibility covers attendance only and cites the attendance and examination policies.
 
 ### State
 
