@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from sqlalchemy.orm import Session
 
 from app.core.exceptions import PermissionDenied
-from app.repositories import academic_repository, student_repository, user_repository
+from app.repositories import academic_repository, attendance_repository, student_repository, user_repository
 
 
 @dataclass(frozen=True)
@@ -84,3 +84,42 @@ def require_department_access(db: Session, user: CurrentUser, department_id: int
     if user.role == "admin" or _heads_department(db, user, department_id):
         return
     raise PermissionDenied()
+
+
+def _may_decide(db: Session, user: CurrentUser, request) -> bool:
+    """Finance decides installments; the course's HOD exceptions; the teacher or HOD corrections."""
+    if request.request_type == "fee_installment":
+        return user.role == "finance_officer"
+    if request.request_type == "prerequisite_exception":
+        course = academic_repository.get_course(db, request.course_id)
+        return _heads_department(db, user, course.department_id)
+    student = student_repository.get(db, request.student_id)
+    if _heads_department(db, user, student.department_id):
+        return True
+    if user.role != "teacher":
+        return False
+    entry = attendance_repository.get(db, request.attendance_id)
+    return (entry.course_id, entry.semester_id) in academic_repository.assignments_for_student(
+        db, user.id, request.student_id)
+
+
+def require_request_view(db: Session, user: CurrentUser, request) -> None:
+    if not (user.role == "admin" or _is_student(db, user, request.student_id) or _may_decide(db, user, request)):
+        raise PermissionDenied()
+
+
+def require_request_decision(db: Session, user: CurrentUser, request) -> None:
+    if not _may_decide(db, user, request):
+        raise PermissionDenied()
+
+
+def require_attendance_marking(db: Session, user: CurrentUser, course_id: int, student_id: int) -> set[int]:
+    """Only the assigned teacher marks attendance. Returns the semesters they teach the student in."""
+    semesters = set()
+    if user.role == "teacher":
+        semesters = {semester for course, semester
+                     in academic_repository.assignments_for_student(db, user.id, student_id)
+                     if course == course_id}
+    if not semesters:
+        raise PermissionDenied()
+    return semesters

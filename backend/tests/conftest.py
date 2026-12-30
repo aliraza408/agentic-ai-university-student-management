@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, make_url, select, text
 from sqlalchemy.orm import Session
 
+from app.agents.checkpointer import setup_checkpointer
 from app.core.config import get_settings
 from app.db import models as m
 from app.db.session import get_session
@@ -39,6 +40,7 @@ def engine():
     get_settings.cache_clear()
     alembic = Config("alembic.ini")
     command.upgrade(alembic, "head")
+    setup_checkpointer()  # before any test opens a transaction
 
     engine = create_engine(test_url)
     yield engine

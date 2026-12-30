@@ -29,6 +29,12 @@ class ServiceUnavailable(AppError):
     status_code = 503
 
 
+class RuleError(AppError):
+    """A business rule does not allow this."""
+
+    status_code = 422
+
+
 class ConflictError(AppError):
     status_code = 409
     message = "Already exists"

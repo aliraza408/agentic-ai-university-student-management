@@ -75,7 +75,7 @@ Identity always comes from the verified JWT, never from chat text.
 
 ## 4. Business rules
 
-Neither source document defines these. The grade scale, the excused-absence rule the three GPA and prerequisite rules and the two attendance correction rules are approved. The scale follows the Grading Policy (NUT-ACA-GRD-007) and the absence rule the Attendance Policy (NUT-ACA-ATT-001); the Grading Policy leaves repeats and gaps to approved rules. The other rules are still proposals.
+Neither source document defines these. The grade scale, the excused-absence rule the three GPA and prerequisite rules the two attendance correction rules and the request rules are approved. The scale follows the Grading Policy (NUT-ACA-GRD-007) and the absence rule the Attendance Policy (NUT-ACA-ATT-001); the Grading Policy leaves repeats and gaps to approved rules. The other rules are still proposals.
 
 | Rule | Proposal |
 |---|---|
@@ -85,7 +85,10 @@ Neither source document defines these. The grade scale, the excused-absence rule
 | Passing a prerequisite | Grade D (50 marks) or better, or an approved exception |
 | GPA rounding | Two decimals, halves rounded up. A failed course counts with zero points |
 | Attendance | 75% per course. Excused classes stay in the classes held, do not count as attended and are shown separately |
-| Installments | Up to 3, requested before the due date |
+| Installments | 2 to 3, requested before the voucher's due date, together equal to the amount owed. Without a proposed schedule: equal parts, monthly from the current due date |
+| Duplicate requests | One pending request per attendance entry, voucher or course |
+| Requests by chat | Submitted only after the student replies yes |
+| Rejecting a request | Needs a comment |
 | Attendance correction deadline | Five working days (Monday to Friday) counted from the date the attendance was marked |
 | Approvers | Attendance: assigned teacher or department HOD. Installment: finance officer. Prerequisite: HOD of the course's department |
 | Retrieval threshold | Tuned on answerable and unanswerable test questions |

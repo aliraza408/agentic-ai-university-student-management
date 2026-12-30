@@ -13,4 +13,8 @@ class AgentState(TypedDict, total=False):
     facts: list[str]  # records the writer may use, already checked and calculated
     passages: list[Chunk]
     data: dict
+    request_type: str  # the request being prepared
+    details: dict  # its inputs, as plain values so the pause can be saved
+    summary: str  # what the student is asked to confirm
+    confirmed: bool
     result: AgentResult

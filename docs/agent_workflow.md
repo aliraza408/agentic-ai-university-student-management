@@ -55,6 +55,10 @@ The same shape of graph. Intents: courses, results, GPA, prerequisite, unsupport
 
 Both agents are built from `agents/common.py`.
 
+### Request Management Agent
+
+`choose` (Gemini picks the request type and details) → `prepare` (rules checked, nothing written) → `confirm` (`interrupt()`) → `submit` (rules checked again, saved as pending). Python reads the yes or no. The paused thread belongs to the signed-in student. Status questions are answered by Gemini from the student's own requests.
+
 ### State
 
 `messages`, `intent`, `pending_steps`, `step_results`, `final_response`, `request_id`, `error`.

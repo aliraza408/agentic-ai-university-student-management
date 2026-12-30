@@ -13,7 +13,7 @@ class Source(BaseModel):
 
 
 class AgentResult(BaseModel):
-    status: Literal["ok", "partial", "unsupported"]
+    status: Literal["ok", "partial", "unsupported", "needs_confirmation"]
     agent: str
     intent: str
     message: str

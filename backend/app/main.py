@@ -1,14 +1,28 @@
 """FastAPI application. Run from backend/:  uvicorn app.main:app --reload"""
 
+import logging
+from contextlib import asynccontextmanager
+
+import psycopg
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api.routes import academic, agents, attendance, auth, fees, knowledge, students, users
+from app.agents.checkpointer import setup_checkpointer
+from app.api.routes import academic, agents, attendance, auth, fees, knowledge, requests, students, users
 from app.core.exceptions import AppError
 
-app = FastAPI(title="University Student Management API")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        setup_checkpointer()
+    except psycopg.OperationalError:
+        logging.getLogger(__name__).warning("The database is not reachable, so confirmations are not set up")
+    yield
 
-for module in (auth, users, students, academic, attendance, fees, knowledge, agents):
+
+app = FastAPI(title="University Student Management API", lifespan=lifespan)
+
+for module in (auth, users, students, academic, attendance, fees, knowledge, agents, requests):
     app.include_router(module.router)
 
 

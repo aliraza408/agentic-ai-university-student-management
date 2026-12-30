@@ -30,6 +30,8 @@ class Settings(BaseSettings):
     # Passages scoring below this cosine similarity are not returned. See docs/knowledge_base.md.
     # Meaning-search similarity the best passage needs before Gemini is asked.
     attendance_minimum_percent: int = 75  # Attendance Policy, NUT-ACA-ATT-001
+    attendance_correction_working_days: int = 5  # Attendance Policy, NUT-ACA-ATT-001
+    max_installments: int = 3
     retrieval_min_score: float = 0.28
     # Weight of meaning search against BM25 keyword search: 1 is meaning only.
     retrieval_alpha: float = 0.5
