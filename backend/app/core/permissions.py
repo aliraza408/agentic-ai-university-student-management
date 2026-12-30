@@ -80,6 +80,12 @@ def require_course_access(db: Session, user: CurrentUser, course_id: int) -> Non
     raise PermissionDenied()
 
 
+def require_chat_access(user: CurrentUser, chat) -> None:
+    """A chat is visible to its owner only, staff and admins included."""
+    if chat is None or chat.user_id != user.id:
+        raise PermissionDenied()
+
+
 def require_department_access(db: Session, user: CurrentUser, department_id: int) -> None:
     if user.role == "admin" or _heads_department(db, user, department_id):
         return

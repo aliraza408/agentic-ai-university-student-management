@@ -17,4 +17,5 @@ class AgentState(TypedDict, total=False):
     details: dict  # its inputs, as plain values so the pause can be saved
     summary: str  # what the student is asked to confirm
     confirmed: bool
+    remembers: bool  # the question came from a chat, which keeps earlier messages
     result: AgentResult

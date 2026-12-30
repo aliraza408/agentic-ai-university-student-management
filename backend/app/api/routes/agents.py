@@ -1,4 +1,4 @@
-"""One endpoint per specialist agent, until the Supervisor serves them all through chat."""
+"""One endpoint per specialist agent. /chat reaches them all through the Supervisor."""
 
 from fastapi import APIRouter
 

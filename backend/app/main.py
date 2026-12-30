@@ -8,7 +8,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from app.agents.checkpointer import setup_checkpointer
-from app.api.routes import academic, agents, attendance, auth, fees, knowledge, requests, students, users
+from app.api.routes import academic, agents, attendance, auth, chat, fees, knowledge, requests, students, users
 from app.core.exceptions import AppError
 
 @asynccontextmanager
@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="University Student Management API", lifespan=lifespan)
 
-for module in (auth, users, students, academic, attendance, fees, knowledge, agents, requests):
+for module in (auth, users, students, academic, attendance, fees, knowledge, agents, requests, chat):
     app.include_router(module.router)
 
 

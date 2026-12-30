@@ -51,8 +51,28 @@ class Choice(BaseModel):
     voucher_number: str | None = Field(None, description="Only if the message names a voucher")
 
 
+QUESTIONS = {"attendance_correction": "Which course code and which class date should I correct?",
+             "fee_installment": "How many installments would you like?",
+             "prerequisite_exception": "Which course code is the exception for?"}
+
+
+def is_answer(message: str) -> bool:
+    """True for a plain yes or no, which answers a request waiting for confirmation."""
+    return message.strip().lower().rstrip(".!") in YES | NO
+
+
+def _thread(user: CurrentUser, conversation: str | None) -> str:
+    """One paused request per user and chat. The thread comes from the login, never from the message."""
+    return f"request-confirmation-{user.id}" + (f"-{conversation}" if conversation else "")
+
+
+def discard(user: CurrentUser, conversation: str | None = None) -> None:
+    with open_checkpointer() as saver:
+        saver.delete_thread(_thread(user, conversation))
+
+
 def _missing(choice: Choice) -> str | None:
-    """What the student still has to say, sent again in one message."""
+    """What the student still has to say."""
     if choice.intent == "attendance_correction" and not (choice.course_code and choice.class_date):
         return "Please send your request again with the course code and the date of the class."
     if choice.intent == "fee_installment" and not choice.installments:
@@ -70,6 +90,8 @@ def choose(state: AgentState) -> dict:
     if choice.intent == "status":
         return {"intent": "status"}
     if missing := _missing(choice):
+        if state.get("remembers"):  # in a chat, the next message can give just the missing detail
+            missing = QUESTIONS[choice.intent]
         return reply_with(AGENT, choice.intent, missing, "unsupported") | {"intent": choice.intent}
     details = {
         "attendance_correction": lambda: {"course_code": choice.course_code, "day": choice.class_date.isoformat(),
@@ -144,11 +166,10 @@ def _plain(intent: str, message: str, status: str = "unsupported") -> AgentResul
     return reply_with(AGENT, intent, message, status)["result"]
 
 
-def run(db: Session, user: CurrentUser, question: str) -> AgentResult:
+def run(db: Session, user: CurrentUser, question: str, conversation: str | None = None) -> AgentResult:
     if user.role != "student":
         return _plain("unsupported", STUDENTS_ONLY)
-    # One paused request per user. The thread comes from the login, never from the message.
-    thread = f"request-confirmation-{user.id}"
+    thread = _thread(user, conversation)
     config = {"configurable": {"thread_id": thread}}
     context = Context(db, user)
     word = question.strip().lower().rstrip(".!")
@@ -162,7 +183,7 @@ def run(db: Session, user: CurrentUser, question: str) -> AgentResult:
             finally:
                 saver.delete_thread(thread)
         saver.delete_thread(thread)  # a new message replaces a request that was not confirmed
-        state = graph.invoke({"question": question}, config, context=context)
+        state = graph.invoke({"question": question, "remembers": bool(conversation)}, config, context=context)
         if "__interrupt__" not in state:
             saver.delete_thread(thread)
             return state["result"]

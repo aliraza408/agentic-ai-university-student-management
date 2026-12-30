@@ -36,8 +36,14 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `GET /departments/{id}/students` | HOD of that department, admin |
 | `POST /knowledge/query` (cited answer), `POST /knowledge/search` (passages only) | Any signed-in user |
 | `POST /knowledge/ingest` | Admin |
+| `POST /chat/sessions`, `GET /chat/sessions` | Any signed-in user |
+| `GET /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/messages` | The chat's owner only |
 | `POST /agents/requests/query` | Student |
 | `POST /agents/student-records/query`, `POST /agents/academic/query` | Any signed-in user, within the same rules as the record endpoints |
+
+## Chat
+
+`POST /chat/sessions` returns the chat's `id`. Send messages to `POST /chat/sessions/{id}/messages` with `{"message": "What is my CGPA and do I owe any fee?"}`. The reply has `message`, `status`, `handoffs` (the agents used), `sources` and `requires_human_review`. The chat remembers earlier messages, and a request is submitted only after you reply `yes` in the same chat. The `/agents/...` endpoints below ask one agent directly, without memory.
 
 ## Student Records Agent
 

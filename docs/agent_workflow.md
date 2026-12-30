@@ -25,25 +25,31 @@ flowchart TD
     FIN --> E([End])
 ```
 
-The Supervisor regains control after every step, so one question can use two specialists.
+The Supervisor regains control after every step, so one question can use two specialists. The graph is `agents/graphs/chat_graph.py`.
 
 ### Routing
 
-| Intent | Steps |
+Gemini returns a structured plan: a list of steps, each naming an agent and the request written so it can be understood on its own (`agents/prompts/supervisor.md`). Code accepts only the four agents, one step each.
+
+| Message | Steps |
 |---|---|
 | Results, courses, GPA, CGPA, prerequisites | Academic |
-| Attendance | Student Records |
-| Exam eligibility | Student Records, then Knowledge Base |
-| Fee balance and deadlines | Student Records, then Knowledge Base if payment rules are asked |
-| Attendance correction, installment, exception, request status | Request Management |
+| Attendance, exam eligibility, fees (they quote policy themselves) | Student Records |
+| Attendance correction, installment, exception, request status | Request Management, always last |
 | Policy question | Knowledge Base |
-| Unclear or out of scope | Final response asks to clarify or declines |
+| Greeting or unclear; out of scope | None: a fixed reply asks what is needed, or declines |
 
-The Gemini model returns a structured intent. Code validates it against this fixed list.
+One result is passed on unchanged. Gemini joins two or more, except when one asks for confirmation or reports a submitted request, which is never reworded.
+
+### Memory and confirmation
+
+The conversation is kept by the checkpointer on thread `chat-{session_id}`, and the Supervisor reads the last ten messages, so a later message can supply a missing detail.
+
+A plain yes or no is recognised by Python from the user's own words and goes to the request waiting in that chat. A "yes" planned by the model is discarded. Any other message drops an unconfirmed request.
 
 ### Handoff contract
 
-Each step returns a validated object with: `status`, `agent`, `intent`, `data`, `message`, `sources`, `requires_human_review`.
+Each step returns a validated object with: `status`, `agent`, `intent`, `data`, `message`, `sources`, `requires_human_review`. The chat reply lists these handoffs.
 
 ### Student Records Agent
 
@@ -61,7 +67,7 @@ Both agents are built from `agents/common.py`.
 
 ### State
 
-`messages`, `intent`, `pending_steps`, `step_results`, `final_response`, `request_id`, `error`.
+Chat graph: `messages`, `question`, `steps`, `otherwise`, `results`, `reply`.
 
 User ID and role are passed in by FastAPI from the JWT. The model cannot set or change them.
 
