@@ -113,8 +113,18 @@ def require_request_decision(db: Session, user: CurrentUser, request) -> None:
         raise PermissionDenied()
 
 
-def require_attendance_marking(db: Session, user: CurrentUser, course_id: int, student_id: int) -> set[int]:
-    """Only the assigned teacher marks attendance. Returns the semesters they teach the student in."""
+def require_attendance_marking(db: Session, user: CurrentUser, course_id: int, student_id: int,
+                               entry, status: str) -> set[int]:
+    """The assigned teacher marks attendance. Returns the semesters the class may belong to.
+
+    A class corrected on an approved request is changed only by the HOD of the student's
+    department, so that one teacher cannot undo a reviewed decision.
+    """
+    corrected = entry is not None and attendance_repository.has_approved_correction(db, entry.id)
+    if corrected:
+        student = student_repository.get(db, student_id)
+        if student and _heads_department(db, user, student.department_id):
+            return {entry.semester_id}
     semesters = set()
     if user.role == "teacher":
         semesters = {semester for course, semester
@@ -122,4 +132,7 @@ def require_attendance_marking(db: Session, user: CurrentUser, course_id: int, s
                      if course == course_id}
     if not semesters:
         raise PermissionDenied()
+    if corrected and status != entry.status:
+        raise PermissionDenied("This class was corrected on an approved request. "
+                               "Only the head of department can change it.")
     return semesters

@@ -196,6 +196,30 @@ def test_a_failed_save_changes_nothing_and_can_be_retried(api, monkeypatch):
     assert decide(api, teacher, number).status_code == 200
 
 
+def test_after_approval_only_the_hod_changes_the_class(api):
+    number, entry, teacher = submitted(api)
+    me = api.db.get(m.Student, entry.student_id)
+    assert decide(api, teacher, number).status_code == 200
+    refused = mark(api, teacher, me, entry, "absent")
+    assert refused.status_code == 403 and "head of department" in refused.json()["detail"]
+    api.db.refresh(entry)
+    assert entry.status == "present"
+    assert mark(api, teacher, me, entry, "present").status_code == 200  # saving it unchanged is fine
+    for account in ("student01", "admin", "finance"):
+        assert mark(api, account, me, entry, "absent").status_code == 403
+    assert mark(api, "hod.cs", me, entry, "absent").json()["status"] == "absent"
+    log = api.find(m.AuditLog, action="attendance_marked", entity_id=entry.id,
+                   actor_id=api.find(m.User, email="hod.cs@university.test").id)
+    assert log.new_values == {"status": "absent"}
+
+
+def test_a_rejected_correction_does_not_lock_the_class(api):
+    number, entry, teacher = submitted(api)
+    me = api.db.get(m.Student, entry.student_id)
+    assert decide(api, teacher, number, "rejected", "Not on the register").status_code == 200
+    assert mark(api, teacher, me, entry, "present").status_code == 200
+
+
 # Fee installments
 
 def test_equal_installments_add_up_to_the_amount_owed(api):

@@ -31,14 +31,25 @@ def courses_awaiting_correction(db: Session, student_id: int) -> set[int]:
     return set(db.scalars(query))
 
 
-def get(db: Session, attendance_id: int) -> m.Attendance | None:
-    return db.get(m.Attendance, attendance_id)
+def has_approved_correction(db: Session, attendance_id: int) -> bool:
+    query = select(m.Request.id).where(
+        m.Request.attendance_id == attendance_id, m.Request.request_type == "attendance_correction",
+        m.Request.status == "approved")
+    return db.scalar(query.limit(1)) is not None
 
 
-def get_entry(db: Session, student_id: int, course_id: int, day: date) -> m.Attendance | None:
+def get(db: Session, attendance_id: int, lock: bool = False) -> m.Attendance | None:
+    """`lock` holds the class until the transaction ends, so two changes cannot cross."""
+    return db.get(m.Attendance, attendance_id, with_for_update=lock or None)
+
+
+def get_entry(db: Session, student_id: int, course_id: int, day: date,
+              lock: bool = False) -> m.Attendance | None:
     query = select(m.Attendance).where(
         m.Attendance.student_id == student_id, m.Attendance.course_id == course_id,
         m.Attendance.attendance_date == day)
+    if lock:
+        query = query.with_for_update().execution_options(populate_existing=True)
     return db.scalar(query)
 
 

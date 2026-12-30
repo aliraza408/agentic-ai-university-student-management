@@ -233,7 +233,7 @@ def check_decision(db: Session, user: CurrentUser, request_id: int, decision: st
 
 
 def _correct_attendance(db: Session, user: CurrentUser, request) -> None:
-    entry = attendance_repository.get(db, request.attendance_id)
+    entry = attendance_repository.get(db, request.attendance_id, lock=True)
     status = request.request_data["requested_status"]
     if entry.status == status:
         return  # already corrected, for example by the teacher

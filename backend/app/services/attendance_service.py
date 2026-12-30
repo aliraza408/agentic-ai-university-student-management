@@ -41,8 +41,9 @@ def summary(db: Session, user: CurrentUser, student_id: int) -> list[CourseAtten
 
 
 def mark(db: Session, user: CurrentUser, course_id: int, student_id: int, day: date, status: str):
-    """A teacher records or changes one class for a student on their course."""
-    semesters = permissions.require_attendance_marking(db, user, course_id, student_id)
+    """Records or changes one class for a student on a course."""
+    entry = attendance_repository.get_entry(db, student_id, course_id, day, lock=True)
+    semesters = permissions.require_attendance_marking(db, user, course_id, student_id, entry, status)
     if day > date.today():
         raise RuleError("A class in the future cannot be marked")
     semester_id = next((number for number in semesters
@@ -50,7 +51,6 @@ def mark(db: Session, user: CurrentUser, course_id: int, student_id: int, day: d
                         and term.start_date <= day <= term.end_date), None)
     if semester_id is None:
         raise RuleError("That date is outside the semester you teach this student in")
-    entry = attendance_repository.get_entry(db, student_id, course_id, day)
     old = entry and entry.status
     if entry is None:
         entry = attendance_repository.add(db, student_id=student_id, course_id=course_id,

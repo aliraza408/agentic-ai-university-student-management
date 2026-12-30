@@ -87,6 +87,7 @@ flowchart TD
 - If the class already shows the requested status, approval records the decision and changes nothing.
 - LangGraph reruns an interrupted node on resume, so `human_review` writes nothing.
 - A request cannot be decided twice.
+- After an approval, only the HOD can change that class.
 - The checkpointer is PostgreSQL-backed, so a pause survives a restart. If a pause is missing or an attempt failed, it is created again at the next decision.
 - The chat session stays usable while a request is pending.
 
