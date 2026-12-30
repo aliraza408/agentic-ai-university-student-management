@@ -7,8 +7,12 @@ import pytest
 from sqlalchemy import func, select
 
 from app.agents import common
+from app.agents.checkpointer import open_checkpointer
+from app.agents.graphs import approval_graph
 from app.agents.nodes import request as agent
+from app.core.exceptions import RuleError
 from app.db import models as m
+from app.services import request_service
 
 
 def student(api, number):
@@ -98,11 +102,98 @@ def test_a_correction_after_five_working_days_is_refused(api):
     assert response.status_code == 422 and "working days" in response.json()["detail"]
 
 
-def test_corrections_wait_for_the_approval_workflow(api):
-    _, _, teacher, body = marked_absent(api)
+def submitted(api):
+    """A pending correction, with the class it is about and who may decide it."""
+    entry, course, teacher, body = marked_absent(api)
     number = post(api, "student01", "/requests/attendance-correction", body).json()["id"]
-    response = post(api, teacher, f"/requests/{number}/decision", {"decision": "approved"})
-    assert response.status_code == 422 and "approval workflow" in response.json()["detail"]
+    return number, entry, teacher
+
+
+def paused_at(number):
+    with open_checkpointer() as saver:
+        config = {"configurable": {"thread_id": f"attendance-request-{number}"}}
+        return approval_graph.build_graph(saver).get_state(config).next
+
+
+def decide(api, account, number, decision="approved", comments=None):
+    return post(api, account, f"/requests/{number}/decision", {"decision": decision, "comments": comments})
+
+
+def unchanged(api, number, entry):
+    api.db.refresh(entry)
+    return entry.status == "absent" and api.db.get(m.Request, number).status == "pending"
+
+
+def test_a_submitted_correction_is_paused_for_review(api):
+    number, _, _ = submitted(api)
+    assert paused_at(number) == ("human_review",)
+    assert api.db.get(m.Request, number).thread_id == f"attendance-request-{number}"
+
+
+@pytest.mark.parametrize("reviewer", ["teacher", "hod.cs"])
+def test_approval_corrects_the_class_and_is_audited(api, reviewer):
+    number, entry, teacher = submitted(api)
+    account = teacher if reviewer == "teacher" else reviewer
+    response = decide(api, account, number, comments="Found on the register")
+    assert response.status_code == 200 and response.json()["status"] == "approved"
+    api.db.refresh(entry)
+    assert entry.status == "present" and paused_at(number) == ()
+    change = api.find(m.AuditLog, action="attendance_corrected", entity_id=entry.id)
+    assert (change.old_values, change.new_values) == ({"status": "absent"}, {"status": "present"})
+    assert api.find(m.AuditLog, action="request_approved", entity_id=number)
+    assert decide(api, account, number, "rejected", "Changed my mind").status_code == 409
+
+
+def test_rejection_leaves_the_class_unchanged(api):
+    number, entry, teacher = submitted(api)
+    assert decide(api, teacher, number, "rejected").status_code == 422
+    assert paused_at(number) == ("human_review",) and unchanged(api, number, entry)
+    assert decide(api, teacher, number, "rejected", "Not on the register").json()["status"] == "rejected"
+    api.db.refresh(entry)
+    assert entry.status == "absent"
+
+
+@pytest.mark.parametrize("account", ["student01", "finance", "admin", "teacher"])
+def test_others_cannot_decide_a_correction(api, account):
+    number, entry, teacher = submitted(api)
+    if account == "teacher":  # a teacher who does not teach this course to this student
+        account = next(name for name in (f"teacher{n}" for n in range(1, 6))
+                       if name != teacher and api.client.get(
+                           f"/requests/{number}", headers=api.login(name)).status_code == 403)
+    assert decide(api, account, number).status_code == 403
+    assert paused_at(number) == ("human_review",) and unchanged(api, number, entry)
+
+
+def test_a_correction_without_a_pause_can_still_be_decided(api):
+    number, entry, teacher = submitted(api)
+    with open_checkpointer() as saver:
+        saver.delete_thread(f"attendance-request-{number}")
+    assert decide(api, teacher, number).status_code == 200
+    api.db.refresh(entry)
+    assert entry.status == "present"
+
+
+def test_a_class_already_corrected_is_approved_without_another_change(api):
+    number, entry, teacher = submitted(api)
+    me = api.db.get(m.Student, entry.student_id)
+    assert mark(api, teacher, me, entry, "present").status_code == 200
+    assert decide(api, teacher, number).json()["status"] == "approved"
+    assert not api.db.scalar(select(m.AuditLog).where(
+        m.AuditLog.action == "attendance_corrected", m.AuditLog.entity_id == entry.id))
+
+
+def test_a_failed_save_changes_nothing_and_can_be_retried(api, monkeypatch):
+    number, entry, teacher = submitted(api)
+
+    def fail(*args, **values):
+        raise RuleError("Saving failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(request_service.request_repository, "add_approval", fail)
+        assert decide(api, teacher, number).status_code == 422
+    api.db.rollback()
+    assert unchanged(api, number, entry)
+    assert decide(api, teacher, number).status_code == 200
 
 
 # Fee installments
@@ -254,6 +345,14 @@ def test_the_agent_asks_for_missing_details_and_explains_refusals(api, chat):
     assert "course code" in missing["message"]
     refused = chat("student01", "Exception for CS101", "prerequisite_exception", course_code="CS101").json()
     assert refused["status"] == "unsupported" and "already" in refused["message"]
+
+
+def test_a_correction_confirmed_by_chat_is_paused_for_review(api, chat):
+    entry, course, _, _ = marked_absent(api)
+    chat("student01", "Correct my attendance", "attendance_correction",
+         course_code=course.course_code, class_date=entry.attendance_date)
+    number = chat("student01", "yes").json()["data"]["request_id"]
+    assert paused_at(number) == ("human_review",)
 
 
 def test_status_lists_the_students_own_requests(api, chat):

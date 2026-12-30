@@ -202,19 +202,52 @@ def get_request(db: Session, user: CurrentUser, request_id: int) -> RequestView:
     return _view(db, request)
 
 
-def decide(db: Session, user: CurrentUser, request_id: int, decision: str,
-           comments: str | None) -> RequestView:
-    request = request_repository.get(db, request_id, lock=True)
+def start_review(db: Session, request_id: int) -> str | None:
+    """Records the approval graph's thread on an attendance correction. Other types have none."""
+    request = request_repository.get(db, request_id)
+    if not request or request.request_type != "attendance_correction":
+        return None
+    if not request.thread_id:
+        request.thread_id = f"attendance-request-{request.id}"
+        db.commit()
+    return request.thread_id
+
+
+def _decidable(db: Session, user: CurrentUser, request_id: int, decision: str, comments: str | None,
+               lock: bool = False):
+    request = request_repository.get(db, request_id, lock=lock)
     if not request:
         raise permissions.PermissionDenied()
     permissions.require_request_decision(db, user, request)
-    if request.request_type == "attendance_correction":
-        raise RuleError("Attendance corrections are decided through the approval workflow, "
-                        "which is not built yet")
     if request.status != "pending":
         raise ConflictError(f"This request is already {request.status}")
     if decision == "rejected" and not (comments or "").strip():
         raise RuleError("Give a reason when rejecting")
+    return request
+
+
+def check_decision(db: Session, user: CurrentUser, request_id: int, decision: str,
+                   comments: str | None) -> str:
+    """Raises if this user may not decide this request now. Returns the request type."""
+    return _decidable(db, user, request_id, decision, comments).request_type
+
+
+def _correct_attendance(db: Session, user: CurrentUser, request) -> None:
+    entry = attendance_repository.get(db, request.attendance_id)
+    status = request.request_data["requested_status"]
+    if entry.status == status:
+        return  # already corrected, for example by the teacher
+    audit_service.record(db, user.id, "attendance_corrected", "attendance", entry.id,
+                         old_values={"status": entry.status}, new_values={"status": status})
+    entry.status, entry.marked_by = status, user.id
+
+
+def decide(db: Session, user: CurrentUser, request_id: int, decision: str,
+           comments: str | None) -> RequestView:
+    """Saves the decision and any change it causes together, or nothing."""
+    request = _decidable(db, user, request_id, decision, comments, lock=True)
+    if request.request_type == "attendance_correction" and decision == "approved":
+        _correct_attendance(db, user, request)
     request.status = decision
     request_repository.add_approval(db, request_id=request.id, reviewer_id=user.id,
                                     decision=decision, comments=comments)

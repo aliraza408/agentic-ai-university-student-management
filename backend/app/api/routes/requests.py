@@ -8,16 +8,18 @@ from fastapi import APIRouter
 from app.api.dependencies import AuthUser, DbSession
 from app.schemas.request import (AttendanceCorrectionIn, DecisionIn, FeeInstallmentIn,
                                  PrerequisiteExceptionIn, RequestOut)
-from app.services import request_service
+from app.services import approval_service, request_service
 
 router = APIRouter(prefix="/requests", tags=["requests"])
 
 
 @router.post("/attendance-correction", response_model=RequestOut, status_code=201)
 def attendance_correction(body: AttendanceCorrectionIn, user: AuthUser, db: DbSession):
-    return asdict(request_service.submit(
+    view = request_service.submit(
         db, user, "attendance_correction", body.reason, course_code=body.course_code, day=body.date,
-        requested_status=body.requested_status))
+        requested_status=body.requested_status)
+    approval_service.open_review(db, user, view.id)
+    return asdict(view)
 
 
 @router.post("/fee-installment", response_model=RequestOut, status_code=201)
@@ -46,4 +48,4 @@ def request(request_id: int, user: AuthUser, db: DbSession):
 
 @router.post("/{request_id}/decision", response_model=RequestOut)
 def decision(request_id: int, body: DecisionIn, user: AuthUser, db: DbSession):
-    return asdict(request_service.decide(db, user, request_id, body.decision, body.comments))
+    return asdict(approval_service.decide(db, user, request_id, body.decision, body.comments))

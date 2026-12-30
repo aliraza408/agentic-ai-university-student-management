@@ -67,30 +67,27 @@ User ID and role are passed in by FastAPI from the JWT. The model cannot set or 
 
 ## 3. Approval graph (attendance correction)
 
-The request service creates the pending request first (from chat or the REST API). The approval graph then starts with thread ID `attendance-request-{request_id}`, stored in `requests.thread_id`.
+The request service saves the pending request first (from chat or the REST API). The approval graph (`agents/graphs/approval_graph.py`) then pauses it on thread `attendance-request-{request_id}`, stored in `requests.thread_id`. The reviewer resumes it through `POST /requests/{id}/decision`.
 
 ```mermaid
 flowchart TD
-    S([Start]) --> L[Load pending request]
-    L --> H{{"Human review: interrupt()"}}
-    H --> D{Decision}
-    D -->|Approve| V[Revalidate reviewer and record]
-    D -->|Reject| R[Mark rejected, no record change]
-    V -->|Valid| A[Update attendance in one transaction]
-    V -->|Invalid| H
-    A --> AU[Audit log and status]
-    R --> AU
-    AU --> E([End])
+    S([Start]) --> H{{"human_review: interrupt()"}}
+    H -->|teacher or HOD decides| A["apply_decision: check again"]
+    A -->|Approve| C[Correct attendance, save decision, audit]
+    A -->|Reject| R[Save decision and audit, no record change]
+    C --> E([End])
+    R --> E
 ```
 
 ### Safety rules
 
-- Only the assigned teacher or the department HOD can resume the graph.
-- Reviewer scope is checked when the decision is submitted and again before the write.
-- If revalidation fails, the request stays pending and nothing changes.
-- LangGraph reruns an interrupted node on resume, so the interrupt node writes nothing.
-- A repeated or concurrent decision must not apply twice (one approval per request).
-- The checkpointer is PostgreSQL-backed, so a pause survives a restart.
+- Only the assigned teacher or the department HOD can resume the graph. The reviewer comes from their login.
+- The reviewer and the request are checked before the graph resumes and again, with the request locked, before writing. A refused decision leaves the pause in place.
+- The attendance change, request status, approval and audit entries are saved in one transaction.
+- If the class already shows the requested status, approval records the decision and changes nothing.
+- LangGraph reruns an interrupted node on resume, so `human_review` writes nothing.
+- A request cannot be decided twice.
+- The checkpointer is PostgreSQL-backed, so a pause survives a restart. If a pause is missing or an attempt failed, it is created again at the next decision.
 - The chat session stays usable while a request is pending.
 
 ## 4. Other request types

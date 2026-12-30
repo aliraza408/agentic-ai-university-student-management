@@ -30,7 +30,7 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `PUT /courses/{id}/attendance` | The assigned teacher |
 | `POST /requests/attendance-correction`, `/requests/fee-installment`, `/requests/prerequisite-exception` | Student |
 | `GET /requests`, `/requests/{id}` | The student; the finance officer (installments), HOD (their department), teacher (corrections on their courses), admin |
-| `POST /requests/{id}/decision` | Finance officer (installments), HOD of the course's department (exceptions) |
+| `POST /requests/{id}/decision` | Finance officer (installments), HOD of the course's department (exceptions), the course's teacher or the student's HOD (attendance corrections) |
 | `GET /courses/mine` | Teacher |
 | `GET /courses/{id}/students` | Assigned teacher, HOD of the course's department, admin |
 | `GET /departments/{id}/students` | HOD of that department, admin |
@@ -55,7 +55,11 @@ This endpoint lets the agent be tried on its own; chat will reach it through the
 
 `POST /agents/requests/query` with `{"question": "I want to pay my fee in 3 installments"}`. The reply has status `needs_confirmation` and says what will be submitted; send `{"question": "yes"}` to submit it or `{"question": "no"}` to cancel. A new message replaces an unconfirmed request. Details that are missing must be sent again in one message, because earlier messages are not remembered yet.
 
-The pause is a LangGraph `interrupt()` saved in PostgreSQL (schema `langgraph`, created at startup). The rules are checked again after "yes". Attendance corrections can be submitted, but their approval is not built yet.
+The pause is a LangGraph `interrupt()` saved in PostgreSQL (schema `langgraph`, created at startup). The rules are checked again after "yes". A submitted attendance correction then waits for its teacher or HOD (see below).
+
+## Deciding a request
+
+`POST /requests/{id}/decision` with `{"decision": "approved", "comments": "Found on the register"}`. Rejection needs a comment. Approving an attendance correction resumes the paused approval graph and updates the class; rejecting changes no record.
 
 ## Errors
 
