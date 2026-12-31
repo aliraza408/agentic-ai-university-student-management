@@ -75,8 +75,8 @@ def require_fee_overview(user: CurrentUser) -> None:
 
 
 def require_fee_management(user: CurrentUser) -> None:
-    """Issuing vouchers and recording payments: the finance officer only."""
-    if user.role != "finance_officer":
+    """Issuing vouchers and recording payments: the finance officer or an admin."""
+    if user.role not in ("admin", "finance_officer"):
         raise PermissionDenied()
 
 

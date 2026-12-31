@@ -28,8 +28,8 @@ def _pay(api, number, account="finance", **changes):
     return api.client.post(f"/fee-vouchers/{number}/payments", json=body, headers=api.login(account))
 
 
-@pytest.mark.parametrize("account", ["student01", "teacher1", "hod.cs", "admin"])
-def test_only_finance_issues_vouchers_and_records_payments(api, account):
+@pytest.mark.parametrize("account", ["student01", "teacher1", "hod.cs"])
+def test_only_finance_and_admin_issue_vouchers_and_records_payments(api, account):
     assert _new_voucher(api, account).status_code == 403
     assert _pay(api, "FV-1-001", account).status_code == 403
 
@@ -38,6 +38,13 @@ def test_only_finance_issues_vouchers_and_records_payments(api, account):
     ("finance", 200), ("admin", 200), ("student01", 403), ("teacher1", 403), ("hod.cs", 403)])
 def test_who_may_list_all_vouchers(api, account, expected):
     assert api.client.get("/fee-vouchers", headers=api.login(account)).status_code == expected
+
+
+def test_admin_manages_fees_under_their_own_name(api):
+    number = _new_voucher(api, "admin").json()["voucher_number"]
+    assert _pay(api, number, "admin").status_code == 201
+    admin = api.find(m.User, email="admin@university.test").id
+    assert api.db.query(m.AuditLog).filter_by(action="payment_recorded", actor_id=admin).count() == 1
 
 
 def test_part_then_full_payment_updates_the_voucher(api):

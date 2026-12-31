@@ -26,7 +26,7 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `GET /students/{id}`, `/students/{id}/results`, `/students/{id}/gpa`, `/students/{id}/prerequisites/{course_code}` | That student, HOD of their department, admin |
 | `GET /students/{id}/fees`, `/students/{id}/payments` | That student, finance officer, admin |
 | `GET /fee-vouchers` (`?outstanding_only=true`) | Finance officer, admin |
-| `POST /students/{id}/fee-vouchers`, `/fee-vouchers/{voucher_number}/payments` | Finance officer |
+| `POST /students/{id}/fee-vouchers`, `/fee-vouchers/{voucher_number}/payments` | Finance officer, admin |
 | `GET /students/me/attendance` | Student |
 | `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
 | `PUT /courses/{id}/attendance` | The assigned teacher; after an approved correction, only the student's HOD can change that class |

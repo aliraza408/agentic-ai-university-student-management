@@ -71,7 +71,7 @@ Identity always comes from the verified JWT, never from chat text.
 | Teacher | Assigned courses and enrolled students | Update attendance; review corrections | Assigned courses only |
 | HOD | Department students and academic summaries | Review department requests | Own department only |
 | Finance Officer | Fee records | Manage fees; review installments | No academic changes |
-| Admin | University-wide records | Manage users and system administration | No request approvals (proposed) |
+| Admin | University-wide records | Manage users and system administration | Can issue vouchers and record payments; no request approvals (proposed) |
 
 ## 4. Business rules
 
