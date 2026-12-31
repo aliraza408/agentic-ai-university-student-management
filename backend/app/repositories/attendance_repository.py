@@ -62,3 +62,31 @@ def add(db: Session, **values) -> m.Attendance:
     db.add(entry)
     db.flush()
     return entry
+
+
+def classes(db: Session, student_id: int) -> list[tuple[m.Attendance, m.Course, str]]:
+    """Every marked class of a student, newest first."""
+    query = (select(m.Attendance, m.Course, m.Semester.name)
+             .join(m.Course, m.Course.id == m.Attendance.course_id)
+             .join(m.Semester, m.Semester.id == m.Attendance.semester_id)
+             .where(m.Attendance.student_id == student_id)
+             .order_by(m.Attendance.attendance_date.desc(), m.Course.course_code))
+    return list(db.execute(query))
+
+
+def on_day(db: Session, course_id: int, day: date) -> dict[int, m.Attendance]:
+    query = select(m.Attendance).where(m.Attendance.course_id == course_id,
+                                       m.Attendance.attendance_date == day)
+    return {entry.student_id: entry for entry in db.scalars(query)}
+
+
+def correction_requests(db: Session, attendance_ids: list[int]) -> set[tuple[int, str]]:
+    """(attendance ID, request status) of the correction requests on these classes."""
+    query = select(m.Request.attendance_id, m.Request.status).where(
+        m.Request.request_type == "attendance_correction", m.Request.attendance_id.in_(attendance_ids))
+    return {(row.attendance_id, row.status) for row in db.execute(query)}
+
+
+def semester_ids_on(db: Session, day: date) -> list[int]:
+    query = select(m.Semester.id).where(m.Semester.start_date <= day, m.Semester.end_date >= day)
+    return list(db.scalars(query))

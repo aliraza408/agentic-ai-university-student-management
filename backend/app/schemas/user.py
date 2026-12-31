@@ -42,3 +42,16 @@ class UserCreate(BaseModel):
 
 class UserStatusUpdate(BaseModel):
     is_active: bool
+
+
+class MeOut(UserOut):
+    student_id: int | None = None
+    department_id: int | None = None
+    department_name: str | None = None
+
+
+class UserDetailOut(MeOut):
+    registration_number: str | None = None
+    admission_year: int | None = None
+    current_semester: int | None = None
+    designation: str | None = None

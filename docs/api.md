@@ -20,14 +20,18 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 |---|---|
 | `GET /health` | Anyone |
 | `POST /auth/login` | Anyone |
-| `GET /auth/me` | Any signed-in user |
-| `GET /users`, `POST /users`, `PATCH /users/{id}` | Admin |
+| `GET /auth/me` (includes the user's department, and a student's ID) | Any signed-in user |
+| `GET /users` (`?role=`, with each user's role details), `POST /users`, `PATCH /users/{id}` | Admin |
+| `GET /admin/dashboard` (users, students, courses, pending requests and fee totals) | Admin |
+| `GET /departments`, `/semesters`, `/courses` (`?department_id=`) | Any signed-in user |
 | `GET /students/me`, `/students/me/results`, `/students/me/fees`, `/students/me/payments`, `/students/me/gpa`, `/students/me/prerequisites/{course_code}` | Student |
 | `GET /students/{id}`, `/students/{id}/results`, `/students/{id}/gpa`, `/students/{id}/prerequisites/{course_code}` | That student, HOD of their department, admin |
 | `GET /students/{id}/fees`, `/students/{id}/payments` | That student, finance officer, admin |
 | `GET /fee-vouchers` (`?outstanding_only=true`) | Finance officer, admin |
 | `POST /students/{id}/fee-vouchers`, `/fee-vouchers/{voucher_number}/payments` | Finance officer, admin |
-| `GET /students/me/attendance` | Student |
+| `GET /students/me/attendance`, `/students/me/attendance/classes` (`?course_code=`) | Student |
+| `GET /students/{id}/attendance/classes` (class by class) | As `/students/{id}/attendance` |
+| `GET /courses/{id}/attendance?date=` (class list with that day's marks) | Assigned teacher, HOD of the course's department, admin |
 | `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
 | `PUT /courses/{id}/attendance` | The assigned teacher, admin; after an approved correction, only the student's HOD or an admin can change that class |
 | `POST /requests/attendance-correction`, `/requests/fee-installment`, `/requests/prerequisite-exception` | Student |

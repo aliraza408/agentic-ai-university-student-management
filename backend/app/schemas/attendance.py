@@ -29,3 +29,22 @@ class AttendanceEntryOut(BaseModel):
     course_id: int
     attendance_date: date
     status: str
+
+
+class ClassEntryOut(BaseModel):
+    attendance_id: int
+    course_id: int
+    course_code: str
+    semester: str
+    attendance_date: date
+    status: str
+    corrected: bool
+    correction_pending: bool
+
+
+class SheetRowOut(BaseModel):
+    student_id: int
+    registration_number: str
+    full_name: str
+    status: str | None
+    corrected: bool

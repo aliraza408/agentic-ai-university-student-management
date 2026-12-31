@@ -42,9 +42,14 @@ def _require_admin(actor: CurrentUser) -> None:
         raise PermissionDenied()
 
 
-def list_users(db: Session, actor: CurrentUser, limit: int, offset: int):
+def list_users(db: Session, actor: CurrentUser, limit: int, offset: int, role: str | None = None):
     _require_admin(actor)
-    return user_repository.list_with_roles(db, limit, offset)
+    return user_repository.list_with_details(db, limit, offset, role)
+
+
+def own_details(db: Session, user: CurrentUser):
+    """The signed-in user's own row, with their student, teacher and department records."""
+    return user_repository.list_with_details(db, 1, 0, user_id=user.id)[0]
 
 
 def create_user(db: Session, actor: CurrentUser, data: UserCreate) -> m.User:

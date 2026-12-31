@@ -9,7 +9,7 @@ from app.core import attendance, permissions
 from app.core.config import get_settings
 from app.core.exceptions import NotFoundError, RuleError
 from app.core.permissions import CurrentUser
-from app.repositories import attendance_repository, student_repository
+from app.repositories import academic_repository, attendance_repository, student_repository
 from app.services import audit_service
 
 
@@ -63,3 +63,58 @@ def mark(db: Session, user: CurrentUser, course_id: int, student_id: int, day: d
                              old_values=old and {"status": old}, new_values={"status": status})
     db.commit()
     return entry
+
+
+@dataclass(frozen=True)
+class ClassEntry:
+    attendance_id: int
+    course_id: int
+    course_code: str
+    semester: str
+    attendance_date: date
+    status: str
+    corrected: bool  # changed by an approved request
+    correction_pending: bool
+
+
+@dataclass(frozen=True)
+class SheetRow:
+    student_id: int
+    registration_number: str
+    full_name: str
+    status: str | None  # None: not marked on that day
+    corrected: bool
+
+
+def classes(db: Session, user: CurrentUser, student_id: int, course_code: str | None = None) -> list[ClassEntry]:
+    """A student's classes one by one, within the same scope as the summary."""
+    scope = permissions.attendance_scope(db, user, student_id)
+    if not student_repository.get(db, student_id):
+        raise NotFoundError("Student not found")
+    wanted = course_code and course_code.replace("-", "").replace(" ", "").upper()
+    rows = [(entry, course, semester) for entry, course, semester in attendance_repository.classes(db, student_id)
+            if (scope is None or (course.id, entry.semester_id) in scope)
+            and (not wanted or course.course_code.upper() == wanted)]
+    requests = attendance_repository.correction_requests(db, [entry.id for entry, _, _ in rows])
+    return [ClassEntry(entry.id, course.id, course.course_code, semester, entry.attendance_date, entry.status,
+                       (entry.id, "approved") in requests, (entry.id, "pending") in requests)
+            for entry, course, semester in rows]
+
+
+def sheet(db: Session, user: CurrentUser, course_id: int, day: date) -> list[SheetRow]:
+    """The class list of a course with each student's mark on one day."""
+    permissions.require_course_access(db, user, course_id)
+    if not academic_repository.get_course(db, course_id):
+        raise NotFoundError("Course not found")
+    semesters = attendance_repository.semester_ids_on(db, day)
+    if user.role == "teacher":
+        assigned = academic_repository.assigned_semester_ids(db, user.id, course_id)
+        semesters = [number for number in semesters if number in assigned]
+    marked = attendance_repository.on_day(db, course_id, day)
+    requests = attendance_repository.correction_requests(db, [entry.id for entry in marked.values()])
+    rows = []
+    for student, full_name in student_repository.list_by_course(db, course_id, semesters):
+        entry = marked.get(student.id)
+        rows.append(SheetRow(student.id, student.registration_number, full_name, entry and entry.status,
+                             bool(entry) and (entry.id, "approved") in requests))
+    return rows
