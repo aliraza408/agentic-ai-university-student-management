@@ -68,6 +68,18 @@ def require_fee_access(db: Session, user: CurrentUser, student_id: int) -> None:
     raise PermissionDenied()
 
 
+def require_fee_overview(user: CurrentUser) -> None:
+    """All students' vouchers: the finance officer or an admin."""
+    if user.role not in ("admin", "finance_officer"):
+        raise PermissionDenied()
+
+
+def require_fee_management(user: CurrentUser) -> None:
+    """Issuing vouchers and recording payments: the finance officer only."""
+    if user.role != "finance_officer":
+        raise PermissionDenied()
+
+
 def require_course_access(db: Session, user: CurrentUser, course_id: int) -> None:
     """Class list: an assigned teacher, the HOD of the course's department, or an admin."""
     if user.role == "admin":

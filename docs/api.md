@@ -25,6 +25,8 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `GET /students/me`, `/students/me/results`, `/students/me/fees`, `/students/me/payments`, `/students/me/gpa`, `/students/me/prerequisites/{course_code}` | Student |
 | `GET /students/{id}`, `/students/{id}/results`, `/students/{id}/gpa`, `/students/{id}/prerequisites/{course_code}` | That student, HOD of their department, admin |
 | `GET /students/{id}/fees`, `/students/{id}/payments` | That student, finance officer, admin |
+| `GET /fee-vouchers` (`?outstanding_only=true`) | Finance officer, admin |
+| `POST /students/{id}/fee-vouchers`, `/fee-vouchers/{voucher_number}/payments` | Finance officer |
 | `GET /students/me/attendance` | Student |
 | `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
 | `PUT /courses/{id}/attendance` | The assigned teacher; after an approved correction, only the student's HOD can change that class |
@@ -33,13 +35,21 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `POST /requests/{id}/decision` | Finance officer (installments), HOD of the course's department (exceptions), the course's teacher or the student's HOD (attendance corrections) |
 | `GET /courses/mine` | Teacher |
 | `GET /courses/{id}/students` | Assigned teacher, HOD of the course's department, admin |
-| `GET /departments/{id}/students` | HOD of that department, admin |
+| `GET /departments/{id}/students`, `/departments/{id}/academic-summary` | HOD of that department, admin |
 | `POST /knowledge/query` (cited answer), `POST /knowledge/search` (passages only) | Any signed-in user |
 | `POST /knowledge/ingest` | Admin |
 | `POST /chat/sessions`, `GET /chat/sessions` | Any signed-in user |
 | `GET /chat/sessions/{id}/messages`, `POST /chat/sessions/{id}/messages` | The chat's owner only |
 | `POST /agents/requests/query` | Student |
 | `POST /agents/student-records/query`, `POST /agents/academic/query` | Any signed-in user, within the same rules as the record endpoints |
+
+## Fee management
+
+Vouchers and payments are only added, never edited or deleted, and recording a payment is a simulation: no money moves. A payment cannot exceed the amount owed or be dated in the future, and its reference number must be new. The voucher becomes `partially_paid` or `paid`, and both actions are written to the audit log. Finance cannot approve an installment plan that no longer adds up to the amount owed.
+
+## Department summary
+
+For each student: CGPA, credit hours, failed courses, registered courses below the attendance minimum and pending academic requests, with totals for the department. Fee records and installment requests are left out.
 
 ## Chat
 

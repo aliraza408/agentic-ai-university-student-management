@@ -86,6 +86,8 @@ Neither source document defines these. The grade scale, the excused-absence rule
 | GPA rounding | Two decimals, halves rounded up. A failed course counts with zero points |
 | Attendance | 75% per course. Excused classes stay in the classes held, do not count as attended and are shown separately |
 | Installments | 2 to 3, requested before the voucher's due date, together equal to the amount owed. Without a proposed schedule: equal parts, monthly from the current due date |
+| Fee records | Vouchers and payments are only added. A payment cannot exceed the amount owed (excess falls under the Fee Refund Policy) |
+| Installment approval | The proposed installments must still equal the amount owed |
 | Changing a corrected class | After an approved correction, only the HOD of the student's department can change it |
 | Duplicate requests | One pending request per attendance entry, voucher or course |
 | Requests by chat | Submitted only after the student replies yes |

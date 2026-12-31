@@ -242,12 +242,23 @@ def _correct_attendance(db: Session, user: CurrentUser, request) -> None:
     entry.status, entry.marked_by = status, user.id
 
 
+def _check_balance(db: Session, request) -> None:
+    number = request_repository.references(db, request)[2]
+    voucher = fee_repository.get_voucher(db, number, lock=True)
+    owed = voucher.total_amount - fee_repository.paid_total(db, voucher.id)
+    if sum(Decimal(part["amount"]) for part in request.request_data["installments"]) != owed:
+        raise RuleError(f"The amount owed is now PKR {owed:,.2f}, so this schedule no longer matches. "
+                        "Reject it and ask the student to submit a new one.")
+
+
 def decide(db: Session, user: CurrentUser, request_id: int, decision: str,
            comments: str | None) -> RequestView:
     """Saves the decision and any change it causes together, or nothing."""
     request = _decidable(db, user, request_id, decision, comments, lock=True)
     if request.request_type == "attendance_correction" and decision == "approved":
         _correct_attendance(db, user, request)
+    elif request.request_type == "fee_installment" and decision == "approved":
+        _check_balance(db, request)
     request.status = decision
     request_repository.add_approval(db, request_id=request.id, reviewer_id=user.id,
                                     decision=decision, comments=comments)
