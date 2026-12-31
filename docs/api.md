@@ -29,10 +29,10 @@ Tokens expire after `ACCESS_TOKEN_EXPIRE_MINUTES` (30). The token holds only the
 | `POST /students/{id}/fee-vouchers`, `/fee-vouchers/{voucher_number}/payments` | Finance officer, admin |
 | `GET /students/me/attendance` | Student |
 | `GET /students/{id}/attendance` | That student, HOD of their department, admin; a teacher, for the courses they teach |
-| `PUT /courses/{id}/attendance` | The assigned teacher; after an approved correction, only the student's HOD can change that class |
+| `PUT /courses/{id}/attendance` | The assigned teacher, admin; after an approved correction, only the student's HOD or an admin can change that class |
 | `POST /requests/attendance-correction`, `/requests/fee-installment`, `/requests/prerequisite-exception` | Student |
-| `GET /requests`, `/requests/{id}` | The student; the finance officer (installments), HOD (their department), teacher (corrections on their courses), admin |
-| `POST /requests/{id}/decision` | Finance officer (installments), HOD of the course's department (exceptions), the course's teacher or the student's HOD (attendance corrections) |
+| `GET /requests`, `/requests/{id}` | The student; the finance officer (installments), HOD (their department), teacher (corrections on their courses), admin (all) |
+| `POST /requests/{id}/decision` | Finance officer (installments), HOD of the course's department (exceptions), the course's teacher or the student's HOD (attendance corrections), admin (any request) |
 | `GET /courses/mine` | Teacher |
 | `GET /courses/{id}/students` | Assigned teacher, HOD of the course's department, admin |
 | `GET /departments/{id}/students`, `/departments/{id}/academic-summary` | HOD of that department, admin |

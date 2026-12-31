@@ -105,7 +105,12 @@ def require_department_access(db: Session, user: CurrentUser, department_id: int
 
 
 def _may_decide(db: Session, user: CurrentUser, request) -> bool:
-    """Finance decides installments; the course's HOD exceptions; the teacher or HOD corrections."""
+    """Finance decides installments; the course's HOD exceptions; the teacher or HOD corrections.
+
+    An admin may decide any of them.
+    """
+    if user.role == "admin":
+        return True
     if request.request_type == "fee_installment":
         return user.role == "finance_officer"
     if request.request_type == "prerequisite_exception":
@@ -122,7 +127,7 @@ def _may_decide(db: Session, user: CurrentUser, request) -> bool:
 
 
 def require_request_view(db: Session, user: CurrentUser, request) -> None:
-    if not (user.role == "admin" or _is_student(db, user, request.student_id) or _may_decide(db, user, request)):
+    if not (_is_student(db, user, request.student_id) or _may_decide(db, user, request)):
         raise PermissionDenied()
 
 
@@ -133,11 +138,16 @@ def require_request_decision(db: Session, user: CurrentUser, request) -> None:
 
 def require_attendance_marking(db: Session, user: CurrentUser, course_id: int, student_id: int,
                                entry, status: str) -> set[int]:
-    """The assigned teacher marks attendance. Returns the semesters the class may belong to.
+    """The assigned teacher or an admin marks attendance. Returns the semesters the class may belong to.
 
     A class corrected on an approved request is changed only by the HOD of the student's
-    department, so that one teacher cannot undo a reviewed decision.
+    department or an admin, so that one teacher cannot undo a reviewed decision.
     """
+    if user.role == "admin":
+        enrolled = academic_repository.enrolled_semester_ids(db, student_id, course_id)
+        if not enrolled:
+            raise PermissionDenied("The student is not enrolled in this course")
+        return enrolled
     corrected = entry is not None and attendance_repository.has_approved_correction(db, entry.id)
     if corrected:
         student = student_repository.get(db, student_id)
@@ -152,5 +162,5 @@ def require_attendance_marking(db: Session, user: CurrentUser, course_id: int, s
         raise PermissionDenied()
     if corrected and status != entry.status:
         raise PermissionDenied("This class was corrected on an approved request. "
-                               "Only the head of department can change it.")
+                               "Only the head of department or an admin can change it.")
     return semesters

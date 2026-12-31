@@ -71,7 +71,7 @@ Identity always comes from the verified JWT, never from chat text.
 | Teacher | Assigned courses and enrolled students | Update attendance; review corrections | Assigned courses only |
 | HOD | Department students and academic summaries | Review department requests | Own department only |
 | Finance Officer | Fee records | Manage fees; review installments | No academic changes |
-| Admin | University-wide records | Manage users and system administration | Can issue vouchers and record payments; no request approvals (proposed) |
+| Admin | University-wide records | Manage users and system administration; issue vouchers and record payments; decide any request; mark attendance | University-wide; every action is audited |
 
 ## 4. Business rules
 
@@ -88,12 +88,12 @@ Neither source document defines these. The grade scale, the excused-absence rule
 | Installments | 2 to 3, requested before the voucher's due date, together equal to the amount owed. Without a proposed schedule: equal parts, monthly from the current due date |
 | Fee records | Vouchers and payments are only added. A payment cannot exceed the amount owed (excess falls under the Fee Refund Policy) |
 | Installment approval | The proposed installments must still equal the amount owed |
-| Changing a corrected class | After an approved correction, only the HOD of the student's department can change it |
+| Changing a corrected class | After an approved correction, only the HOD of the student's department or an admin can change it |
 | Duplicate requests | One pending request per attendance entry, voucher or course |
 | Requests by chat | Submitted only after the student replies yes |
 | Rejecting a request | Needs a comment |
 | Attendance correction deadline | Five working days (Monday to Friday) counted from the date the attendance was marked |
-| Approvers | Attendance: assigned teacher or department HOD. Installment: finance officer. Prerequisite: HOD of the course's department |
+| Approvers | Attendance: assigned teacher or department HOD. Installment: finance officer. Prerequisite: HOD of the course's department. An admin may decide any of them |
 | Retrieval threshold | Tuned on answerable and unanswerable test questions |
 
 With one seeded HOD, HOD review works for one department only. Seed the demo exception requests in that department.

@@ -33,6 +33,13 @@ def assignments_for_student(db: Session, user_id: int, student_id: int) -> set[t
     return {(row.course_id, row.semester_id) for row in db.scalars(query)}
 
 
+def enrolled_semester_ids(db: Session, student_id: int, course_id: int) -> set[int]:
+    query = select(m.Enrollment.semester_id).where(
+        m.Enrollment.student_id == student_id, m.Enrollment.course_id == course_id,
+        m.Enrollment.status != "withdrawn")
+    return set(db.scalars(query))
+
+
 def assigned_courses(db: Session, user_id: int) -> list[tuple[m.Course, str]]:
     query = (select(m.Course, m.Semester.name)
              .join(m.TeacherCourse, m.TeacherCourse.course_id == m.Course.id)

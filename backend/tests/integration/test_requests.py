@@ -69,9 +69,9 @@ def open_voucher(api, number):
 
 # Teacher attendance marking
 
-def test_only_the_assigned_teacher_marks_attendance(api):
+def test_only_the_assigned_teacher_or_an_admin_marks_attendance(api):
     me, entry, _, teacher = a_class(api)
-    for account in ("student01", "hod.cs", "admin", "finance"):
+    for account in ("student01", "hod.cs", "finance"):
         assert mark(api, account, me, entry, "absent").status_code == 403
     assert mark(api, teacher, me, entry, "absent").json()["status"] == "absent"
     log = api.find(m.AuditLog, action="attendance_marked", entity_id=entry.id)
@@ -153,7 +153,7 @@ def test_rejection_leaves_the_class_unchanged(api):
     assert entry.status == "absent"
 
 
-@pytest.mark.parametrize("account", ["student01", "finance", "admin", "teacher"])
+@pytest.mark.parametrize("account", ["student01", "finance", "teacher"])
 def test_others_cannot_decide_a_correction(api, account):
     number, entry, teacher = submitted(api)
     if account == "teacher":  # a teacher who does not teach this course to this student
@@ -205,12 +205,30 @@ def test_after_approval_only_the_hod_changes_the_class(api):
     api.db.refresh(entry)
     assert entry.status == "present"
     assert mark(api, teacher, me, entry, "present").status_code == 200  # saving it unchanged is fine
-    for account in ("student01", "admin", "finance"):
+    for account in ("student01", "finance"):
         assert mark(api, account, me, entry, "absent").status_code == 403
     assert mark(api, "hod.cs", me, entry, "absent").json()["status"] == "absent"
     log = api.find(m.AuditLog, action="attendance_marked", entity_id=entry.id,
                    actor_id=api.find(m.User, email="hod.cs@university.test").id)
     assert log.new_values == {"status": "absent"}
+
+
+def test_an_admin_decides_a_correction_and_may_change_the_class_after(api):
+    number, entry, _ = submitted(api)
+    me = api.db.get(m.Student, entry.student_id)
+    assert decide(api, "admin", number).json()["status"] == "approved"
+    api.db.refresh(entry)
+    assert entry.status == "present"
+    assert mark(api, "admin", me, entry, "absent").json()["status"] == "absent"
+    admin = api.find(m.User, email="admin@university.test").id
+    assert api.find(m.AuditLog, action="request_approved", entity_id=number).actor_id == admin
+
+
+def test_an_admin_decides_an_exception_and_an_installment_plan(api):
+    pending = api.find(m.Request, request_type="fee_installment", status="pending")
+    for request in (seeded_exception(api), pending):
+        response = post(api, "admin", f"/requests/{request.id}/decision", {"decision": "approved"})
+        assert response.status_code == 200 and response.json()["status"] == "approved"
 
 
 def test_a_rejected_correction_does_not_lock_the_class(api):
@@ -255,7 +273,7 @@ def seeded_exception(api):
     return api.find(m.Request, student_id=student(api, 4).id, request_type="prerequisite_exception")
 
 
-@pytest.mark.parametrize("account", ["student04", "teacher1", "finance", "admin"])
+@pytest.mark.parametrize("account", ["student04", "teacher1", "finance"])
 def test_only_the_hod_decides_an_exception(api, account):
     path = f"/requests/{seeded_exception(api).id}/decision"
     assert post(api, account, path, {"decision": "approved"}).status_code == 403
