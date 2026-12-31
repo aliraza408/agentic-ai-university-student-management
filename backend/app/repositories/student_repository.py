@@ -39,3 +39,7 @@ def list_by_course(db: Session, course_id: int, semester_ids: list[int] | None) 
         enrolled = enrolled.where(m.Enrollment.semester_id.in_(semester_ids))
     query = _with_names().where(m.Student.id.in_(enrolled)).order_by(m.Student.registration_number)
     return list(db.execute(query))
+
+
+def list_all(db: Session) -> list[tuple[m.Student, str]]:
+    return list(db.execute(_with_names().order_by(m.Student.registration_number)))

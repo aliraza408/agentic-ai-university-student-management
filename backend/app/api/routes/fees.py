@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.dependencies import AuthUser, DbSession
-from app.schemas.fee import PaymentCreate, PaymentOut, StudentVoucherOut, VoucherCreate, VoucherOut
+from app.schemas.fee import FeeStudentOut, PaymentCreate, PaymentOut, StudentVoucherOut, VoucherCreate, VoucherOut
 from app.services import academic_service, fee_service
 
 router = APIRouter(tags=["fees"])
@@ -55,3 +55,9 @@ def create_voucher(student_id: int, body: VoucherCreate, user: AuthUser, db: DbS
 @router.post("/fee-vouchers/{voucher_number}/payments", response_model=PaymentOut, status_code=201)
 def record_payment(voucher_number: str, body: PaymentCreate, user: AuthUser, db: DbSession):
     return _payments([fee_service.record_payment(db, user, voucher_number, **body.model_dump())])[0]
+
+
+@router.get("/fee-students", response_model=list[FeeStudentOut])
+def fee_students(user: AuthUser, db: DbSession):
+    return [FeeStudentOut(student_id=s.id, registration_number=s.registration_number, full_name=name)
+            for s, name in fee_service.students(db, user)]

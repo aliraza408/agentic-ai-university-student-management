@@ -85,3 +85,12 @@ def test_installments_cannot_be_approved_after_the_balance_changed(api):
     decision = api.client.post(f"/requests/{request.id}/decision", json={"decision": "approved"},
                                headers=api.login("finance"))
     assert decision.status_code == 422 and "amount owed" in decision.json()["detail"]
+
+
+@pytest.mark.parametrize("account, expected", [
+    ("finance", 200), ("admin", 200), ("student01", 403), ("teacher1", 403), ("hod.cs", 403)])
+def test_who_may_list_students_for_vouchers(api, account, expected):
+    response = api.client.get("/fee-students", headers=api.login(account))
+    assert response.status_code == expected
+    if expected == 200:
+        assert len(response.json()) == 30

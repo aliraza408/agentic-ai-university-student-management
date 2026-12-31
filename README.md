@@ -2,7 +2,7 @@
 
 A simulated university services platform. Students and staff use a chat interface; a LangGraph Supervisor coordinates specialist agents that read university records and policy documents, and submit selected requests for human review.
 
-> **Status:** the database, sample data, login, role permissions, cited policy answers, attendance, requests and the Student Records, Academic and Request Management agents are ready. Teachers and HODs approve attendance corrections. The Supervisor answers all of this through one chat with memory. The frontend and Docker packaging are not written yet.
+> **Status:** the database, sample data, login, role permissions, cited policy answers, attendance, requests and the Student Records, Academic and Request Management agents are ready. Teachers and HODs approve attendance corrections. The Supervisor answers all of this through one chat with memory. The Streamlit app has screens for all five roles. Docker packaging is not written yet.
 
 ## Features (planned)
 
@@ -122,6 +122,26 @@ Set `JWT_SECRET_KEY` in `.env` to a random value of 32 or more characters, then 
 ```
 
 See [docs/api.md](docs/api.md) for sign-in and endpoints.
+
+## Web app
+
+With the API running, install the frontend once and start it from the project root:
+
+```powershell
+python -m venv frontend/.venv
+```
+
+```powershell
+frontend/.venv/Scripts/python -m pip install -r frontend/requirements.txt
+```
+
+```powershell
+frontend/.venv/Scripts/python -m streamlit run frontend/app.py
+```
+
+It opens on http://localhost:8501 and calls the API at `API_BASE_URL` (default `http://127.0.0.1:8000`). Sign in with a sample account. Reloading the browser page signs you out.
+
+Screen tests need a running API with the sample data, and `pytest` in the frontend environment. Set `TEST_PASSWORD` to the sample password, then run `pytest frontend/tests`. Without it they are skipped.
 
 ## Documentation
 

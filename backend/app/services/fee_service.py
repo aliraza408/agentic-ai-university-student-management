@@ -85,3 +85,9 @@ def record_payment(db: Session, user: CurrentUser, voucher_number: str, amount: 
                                      "reference_number": reference_number, "voucher_status": voucher.status})
     db.commit()
     return payment, voucher.voucher_number
+
+
+def students(db: Session, user: CurrentUser):
+    """Who a voucher can be issued to: names and registration numbers only."""
+    permissions.require_fee_overview(user)
+    return student_repository.list_all(db)

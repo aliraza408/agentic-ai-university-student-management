@@ -38,3 +38,9 @@ class PaymentCreate(BaseModel):
     payment_method: Literal["bank_deposit", "electronic"]
     reference_number: str = Field(min_length=3, max_length=60)
     payment_date: date
+
+
+class FeeStudentOut(BaseModel):
+    student_id: int
+    registration_number: str
+    full_name: str
